@@ -69,9 +69,9 @@ class GradleCompatibilityTest {
 
     @ParameterizedTest
     @CsvSource(
-        "9.9,2.4,2.4,2.4.21",
-        "9.8,2.4,2.4,2.4.10",
-        "9.7,2.4,2.4,2.4.0",
+        "9.9,2.4,2.5,2.4.21",
+        "9.8,2.4,2.5,2.4.10",
+        "9.7,2.4,2.5,2.4.0",
         "9.6,2.3,2.4,2.3.21",
     )
     fun `implementation uses the runtime API level and next language level capped at the compiler default`(

@@ -55,7 +55,7 @@ Implementation and test source sets use two separate limits:
 Kotlin core libraries remain aligned with the minimum Gradle version's embedded runtime.
 
 For example, targeting Gradle 9.6 allows Kotlin 2.4 syntax with Kotlin 2.3 APIs in implementation
-code and Kotlin 2.2 in `api`, with Kotlin 2.3.21 core libraries. With a compiler default of Kotlin 2.4,
-targeting Gradle 9.8 sets both implementation levels to 2.4: the language level does not advance to 2.5.
+code and Kotlin 2.2 in `api`, with Kotlin 2.3.21 core libraries. Targeting Gradle 9.8 allows Kotlin 2.5
+syntax with Kotlin 2.4 APIs in implementation code, with Kotlin 2.4.10 core libraries.
 Kotlin 2.4 library functions such as `isSorted()` require a minimum Gradle version of 9.7 or later,
 even when building on a newer Gradle version.
