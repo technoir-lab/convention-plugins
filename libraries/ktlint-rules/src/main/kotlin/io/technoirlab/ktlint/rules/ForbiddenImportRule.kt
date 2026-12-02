@@ -42,7 +42,7 @@ internal class ForbiddenImportRule :
             ?.pathStr
             ?: return
         if (forbiddenImportMatchers.any { it.matches(importedName) }) {
-            emit(
+            val _ = emit(
                 node.startOffset,
                 "The import `$importedName` is forbidden.",
                 false,

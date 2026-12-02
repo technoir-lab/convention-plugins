@@ -55,7 +55,9 @@ class KotlinMultiplatformApplicationConventionPluginTest {
     fun `registers default binaries for native targets`() {
         project.apply(plugin = "io.technoirlab.conventions.kotlin-multiplatform-application")
         project.configure<KotlinMultiplatformExtension> {
+            @Suppress("DEPRECATION")
             androidNativeArm64()
+            @Suppress("DEPRECATION")
             androidNativeX64()
             iosArm64()
             linuxX64()
