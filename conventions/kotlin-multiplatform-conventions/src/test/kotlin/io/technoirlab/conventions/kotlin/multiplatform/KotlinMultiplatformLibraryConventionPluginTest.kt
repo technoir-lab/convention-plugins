@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalKotlinGradlePluginApi::class)
+
 package io.technoirlab.conventions.kotlin.multiplatform
 
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
@@ -16,8 +18,10 @@ import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.extra
 import org.gradle.kotlin.dsl.the
 import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.plugin.KotlinPublicationFormat
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -95,6 +99,46 @@ class KotlinMultiplatformLibraryConventionPluginTest {
             "com.example.kmp:kmp-library-jvm:v1",
         )
     }
+
+    @Test
+    fun `native targets are published in a Kotlin archive`() {
+        project.apply(plugin = "io.technoirlab.conventions.kotlin-multiplatform-library")
+        project.the<KotlinMultiplatformExtension>().apply {
+            jvm()
+            linuxX64()
+        }
+        val publications = project.the<PublishingExtension>().publications.withType<MavenPublication>()
+
+        project.evaluate()
+
+        assertThat(project.publicationFormat()).isEqualTo(KotlinPublicationFormat.KOTLIN_ARCHIVE)
+        assertThat(publications.map { it.artifactId }).containsExactlyInAnyOrder("kmp-library", "kmp-library-jvm")
+    }
+
+    @Test
+    fun `publication format Gradle property takes precedence`() {
+        project.extra["kotlin.publicationFormat"] = "LEGACY_MULTIPLE_PUBLICATIONS"
+        project.apply(plugin = "io.technoirlab.conventions.kotlin-multiplatform-library")
+
+        project.evaluate()
+
+        assertThat(project.publicationFormat()).isEqualTo(KotlinPublicationFormat.LEGACY_MULTIPLE_PUBLICATIONS)
+    }
+
+    @Test
+    fun `explicit publication format is preserved`() {
+        project.apply(plugin = "io.technoirlab.conventions.kotlin-multiplatform-library")
+        project.the<KotlinMultiplatformExtension>().publishing {
+            publicationFormat.set(KotlinPublicationFormat.LEGACY_MULTIPLE_PUBLICATIONS)
+        }
+
+        project.evaluate()
+
+        assertThat(project.publicationFormat()).isEqualTo(KotlinPublicationFormat.LEGACY_MULTIPLE_PUBLICATIONS)
+    }
+
+    private fun Project.publicationFormat(): KotlinPublicationFormat =
+        the<KotlinMultiplatformExtension>().publishing.publicationFormat.get()
 
     private fun Project.androidTarget(): KotlinMultiplatformAndroidLibraryTarget =
         the<KotlinMultiplatformExtension>().targets.withType<KotlinMultiplatformAndroidLibraryTarget>().single()

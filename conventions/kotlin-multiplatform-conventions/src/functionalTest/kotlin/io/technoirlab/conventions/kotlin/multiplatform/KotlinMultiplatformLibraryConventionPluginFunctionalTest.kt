@@ -350,6 +350,10 @@ class KotlinMultiplatformLibraryConventionPluginFunctionalTest {
                 .content()
                 .contains("<name>kmp-library</name>")
 
+            assertThat(artifactDir / "kmp-library-dev.kar.xz").exists()
+            assertThat(repoDir / "io/technoirlab/kmp-library-jvm/dev/kmp-library-jvm-dev.jar").exists()
+            assertThat(repoDir / "io/technoirlab/kmp-library-linuxx64").doesNotExist()
+
             val sourcesJar = artifactDir / "kmp-library-dev-sources.jar"
             assertThat(sourcesJar).exists()
             assertThat(sourcesJar.jarEntries()).contains("commonMain/kmp/library/KmpLibrary.kt")
@@ -381,7 +385,7 @@ class KotlinMultiplatformLibraryConventionPluginFunctionalTest {
                 .content()
                 .containsIgnoringNewLines(*POM_EXPECTED)
 
-            val targetPomFile = repoDir / "io/technoirlab/kmp-library-linuxx64/dev/kmp-library-linuxx64-dev.pom"
+            val targetPomFile = repoDir / "io/technoirlab/kmp-library-jvm/dev/kmp-library-jvm-dev.pom"
             assertThat(targetPomFile)
                 .content()
                 .containsIgnoringNewLines(*POM_EXPECTED)

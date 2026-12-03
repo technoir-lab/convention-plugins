@@ -9,6 +9,7 @@ import io.technoirlab.conventions.common.configuration.configurePublishing
 import io.technoirlab.conventions.common.configuration.configureRedacted
 import io.technoirlab.conventions.kotlin.multiplatform.api.KotlinMultiplatformLibraryExtension
 import io.technoirlab.conventions.kotlin.multiplatform.configuration.configureBenchmarking
+import io.technoirlab.conventions.kotlin.multiplatform.configuration.configureKotlinArchivePublication
 import io.technoirlab.conventions.kotlin.multiplatform.configuration.configureKotlinMultiplatform
 import io.technoirlab.conventions.kotlin.multiplatform.configuration.configureMetro
 import io.technoirlab.conventions.kotlin.multiplatform.internal.KotlinMultiplatformLibraryExtensionImpl
@@ -55,6 +56,7 @@ class KotlinMultiplatformLibraryConventionPlugin : Plugin<Project> {
         )
 
         configureKotlinMultiplatform(config)
+        configureKotlinArchivePublication()
         configureDokka(environment)
         configurePublishing(publishingOptions, config.metadata, environment)
     }

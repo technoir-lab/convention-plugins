@@ -102,6 +102,24 @@ kotlin {
 }
 ```
 
+### Publication
+
+The convention publishes the common metadata and all native, JS, and Wasm targets as a single
+[Kotlin Archive](https://kotl.in/kar) (`.kar.xz`) in the root publication. JVM and Android targets keep their own
+publications. Kotlin Archive publication is experimental, and consumers need Kotlin 2.5.0 or later.
+
+The archive includes every target, so the publish task must run on a host that can build all of them, such as macOS
+for Apple targets. On other hosts, publishing fails with "Kotlin Archive publication is incomplete". To publish an
+incomplete archive to a local repository for testing, set `kotlin.allowIncompleteKotlinArchivePublication=true`.
+
+To publish each target separately instead, set the format in `gradle.properties`:
+
+```properties
+kotlin.publicationFormat=LEGACY_MULTIPLE_PUBLICATIONS
+```
+
+Setting `kotlin.publishing.publicationFormat` in the build script also overrides the convention.
+
 ## Android target
 
 Apply the Android Gradle Plugin's `com.android.kotlin.multiplatform.library` plugin alongside either convention to add an Android target:
