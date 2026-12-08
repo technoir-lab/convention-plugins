@@ -22,7 +22,7 @@ ktlint-gradle = "14.2.0"
 maven-artifact = "3.10.2"
 metro = "1.6.1"
 nmcp = "1.6.2"
-redacted = "1.18.0"
+redacted = "1.19.1"
 slf4j = "2.0.20"
 sort-dependencies-gradle-plugin = "0.21.0"
 
