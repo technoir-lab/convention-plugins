@@ -24,6 +24,7 @@ import org.junit.jupiter.api.extension.RegisterExtension
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.writeText
 
 class JvmLibraryConventionPluginFunctionalTest {
     @RegisterExtension
@@ -181,18 +182,36 @@ class JvmLibraryConventionPluginFunctionalTest {
     inner class StaticAnalysis {
         @Test
         fun ktLint() {
+            (gradleRunner.root.dir / ".editorconfig").writeText(
+                """
+                root = true
+
+                [*.{kt,kts}]
+                ktlint_technoirlab_forbidden-import_imports = java.util.Date
+                """.trimIndent(),
+            )
             val project = gradleRunner.root.project("jvm-library")
-            project.kotlinFile("com.example.jvm.library.JvmLibrary").appendText("\nval answer = 42;\n")
+            val sourceFile = project.kotlinFile("com.example.jvm.library.JvmLibrary")
+            sourceFile.replaceText("package com.example.jvm.library\n", "package com.example.jvm.library\n\nimport java.util.Date\n")
+            sourceFile.appendText("\nval answer=42\n")
 
             val buildResult = gradleRunner.build(":jvm-library:ktlintCheck", expectFailure = true)
 
             assertThat(buildResult.task(":jvm-library:ktlintMainSourceSetCheck")?.outcome).isEqualTo(TaskOutcome.FAILED)
             assertThat(project.buildDir / "reports/ktlint/ktlintMainSourceSetCheck/ktlintMainSourceSetCheck.txt").hasContent(
                 """
-                jvm-library/src/main/kotlin/com/example/jvm/library/JvmLibrary.kt:10:16: Unnecessary semicolon (standard:no-semi)
+                src/main/kotlin/com/example/jvm/library/JvmLibrary.kt:12:11: Missing spacing around '=' (standard:op-spacing)
+                src/main/kotlin/com/example/jvm/library/JvmLibrary.kt:3:1: The import `java.util.Date` is forbidden. (technoirlab:forbidden-import)
                 
-                Summary error count (descending) by rule:
-                  standard:no-semi: 1
+                Summary of violations (descending on total) by by rule:
+                  |------------------------------|---------------|----------------------|-------------------------|-------|
+                  | Category                     | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
+                  |------------------------------|---------------|----------------------|-------------------------|-------|
+                  | standard:op-spacing          |       0       |           1          |            0            |   1   |
+                  | technoirlab:forbidden-import |       0       |           0          |            1            |   1   |
+                  |------------------------------|---------------|----------------------|-------------------------|-------|
+                  | Total                        |       0       |           1          |            1            |   2   |
+                  |------------------------------|---------------|----------------------|-------------------------|-------|
                 """.trimIndent(),
             )
         }

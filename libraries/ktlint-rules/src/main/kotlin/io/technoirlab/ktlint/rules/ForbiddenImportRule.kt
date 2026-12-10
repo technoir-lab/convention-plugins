@@ -1,24 +1,21 @@
 package io.technoirlab.ktlint.rules
 
-import com.pinterest.ktlint.rule.engine.core.api.AutocorrectDecision
-import com.pinterest.ktlint.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
-import com.pinterest.ktlint.rule.engine.core.api.Rule
-import com.pinterest.ktlint.rule.engine.core.api.RuleAutocorrectApproveHandler
-import com.pinterest.ktlint.rule.engine.core.api.RuleId
-import com.pinterest.ktlint.rule.engine.core.api.editorconfig.CommaSeparatedListValueParser
-import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfig
-import com.pinterest.ktlint.rule.engine.core.api.editorconfig.EditorConfigProperty
+import com.intellij.lang.ASTNode
+import io.github.ktlint.core.rule.engine.core.api.ElementType.IMPORT_DIRECTIVE
+import io.github.ktlint.core.rule.engine.core.api.RuleId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.CommaSeparatedListValueParser
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfig
+import io.github.ktlint.core.rule.engine.core.api.editorconfig.EditorConfigProperty
 import org.ec4j.core.model.PropertyType
-import org.jetbrains.kotlin.com.intellij.lang.ASTNode
 import org.jetbrains.kotlin.psi.KtImportDirective
 
 internal class ForbiddenImportRule :
-    Rule(
+    RuleV2(
         ruleId = RuleId(RULE_ID),
         about = TechnoirLabRuleSetProvider.ABOUT,
         usesEditorConfigProperties = setOf(IMPORTS_PROPERTY),
-    ),
-    RuleAutocorrectApproveHandler {
+    ) {
     private var forbiddenImportMatchers = emptyList<Regex>()
 
     override fun beforeFirstNode(editorConfig: EditorConfig) {
@@ -29,10 +26,7 @@ internal class ForbiddenImportRule :
             .toList()
     }
 
-    override fun beforeVisitChildNodes(
-        node: ASTNode,
-        emit: (offset: Int, errorMessage: String, canBeAutoCorrected: Boolean) -> AutocorrectDecision,
-    ) {
+    override fun beforeVisitChildNodes(node: ASTNode) {
         if (node.elementType != IMPORT_DIRECTIVE) {
             return
         }
@@ -42,11 +36,7 @@ internal class ForbiddenImportRule :
             ?.pathStr
             ?: return
         if (forbiddenImportMatchers.any { it.matches(importedName) }) {
-            val _ = emit(
-                node.startOffset,
-                "The import `$importedName` is forbidden.",
-                false,
-            )
+            emit(node.startOffset, "The import `$importedName` is forbidden.")
         }
     }
 

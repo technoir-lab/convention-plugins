@@ -167,17 +167,23 @@ class JvmApplicationConventionPluginFunctionalTest {
         @Test
         fun ktLint() {
             val project = gradleRunner.root.project("jvm-application")
-            project.kotlinFile("com.example.jvm.application.Main").appendText("\nval answer = 42;\n")
+            project.kotlinFile("com.example.jvm.application.Main").appendText("\nval answer=42\n")
 
             val buildResult = gradleRunner.build(":jvm-application:ktlintCheck", expectFailure = true)
 
             assertThat(buildResult.task(":jvm-application:ktlintMainSourceSetCheck")?.outcome).isEqualTo(TaskOutcome.FAILED)
             assertThat(project.buildDir / "reports/ktlint/ktlintMainSourceSetCheck/ktlintMainSourceSetCheck.txt").hasContent(
                 """
-                jvm-application/src/main/kotlin/com/example/jvm/application/Main.kt:7:16: Unnecessary semicolon (standard:no-semi)
+                src/main/kotlin/com/example/jvm/application/Main.kt:7:11: Missing spacing around '=' (standard:op-spacing)
                 
-                Summary error count (descending) by rule:
-                  standard:no-semi: 1
+                Summary of violations (descending on total) by by rule:
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Category            | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | standard:op-spacing |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Total               |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
                 """.trimIndent(),
             )
         }

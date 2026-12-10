@@ -10,7 +10,6 @@ jvmLibrary {
 
 dependencies {
     compileOnly(libs.ec4j.core)
-    compileOnly(libs.kotlin.compiler.embeddable)
     compileOnly(libs.ktlint.cli.ruleset.core)
     compileOnly(libs.ktlint.rule.engine.core)
 
@@ -22,6 +21,5 @@ dependencies {
 
     testCompileOnly(libs.jetbrains.annotations)
 
-    testRuntimeOnly(libs.kotlin.compiler.embeddable)
     testRuntimeOnly(libs.slf4j.simple)
 }

@@ -200,17 +200,23 @@ class KotlinMultiplatformApplicationConventionPluginFunctionalTest {
         @Test
         fun ktLint() {
             val project = gradleRunner.root.project("kmp-application")
-            project.kotlinFile("kmp.application.Main", variant = "commonMain").appendText("\nval answer = 42;\n")
+            project.kotlinFile("kmp.application.Main", variant = "commonMain").appendText("\nval answer=42\n")
 
             val buildResult = gradleRunner.build(":kmp-application:ktlintCheck", expectFailure = true)
 
             assertThat(buildResult.task(":kmp-application:ktlintCommonMainSourceSetCheck")?.outcome).isEqualTo(TaskOutcome.FAILED)
             assertThat(project.buildDir / "reports/ktlint/ktlintCommonMainSourceSetCheck/ktlintCommonMainSourceSetCheck.txt").hasContent(
                 """
-                kmp-application/src/commonMain/kotlin/kmp/application/Main.kt:7:16: Unnecessary semicolon (standard:no-semi)
+                src/commonMain/kotlin/kmp/application/Main.kt:7:11: Missing spacing around '=' (standard:op-spacing)
                 
-                Summary error count (descending) by rule:
-                  standard:no-semi: 1
+                Summary of violations (descending on total) by by rule:
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Category            | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | standard:op-spacing |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Total               |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
                 """.trimIndent(),
             )
         }
