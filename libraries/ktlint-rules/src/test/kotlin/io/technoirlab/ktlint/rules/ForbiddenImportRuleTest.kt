@@ -1,8 +1,8 @@
 package io.technoirlab.ktlint.rules
 
-import com.pinterest.ktlint.test.KtLintAssertThat
-import com.pinterest.ktlint.test.KtLintAssertThat.Companion.assertThatRule
-import com.pinterest.ktlint.test.LintViolation
+import io.github.ktlint.core.test.KtLintAssertThat
+import io.github.ktlint.core.test.KtLintAssertThat.Companion.assertThatRule
+import io.github.ktlint.core.test.LintViolation
 import io.technoirlab.ktlint.rules.ForbiddenImportRule.Companion.toWholeNameGlobRegex
 import org.assertj.core.api.Assertions.assertThat
 import org.intellij.lang.annotations.Language

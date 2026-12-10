@@ -245,17 +245,23 @@ class AndroidLibraryConventionPluginFunctionalTest {
         @Test
         fun ktLint() {
             val project = gradleRunner.root.project("android-library")
-            project.kotlinFile("com.example.android.library.AndroidLibrary").appendText("\nval answer = 42;\n")
+            project.kotlinFile("com.example.android.library.AndroidLibrary").appendText("\nval answer=42\n")
 
             val buildResult = gradleRunner.build(":android-library:ktlintCheck", expectFailure = true)
 
             assertThat(buildResult.task(":android-library:ktlintMainSourceSetCheck")?.outcome).isEqualTo(TaskOutcome.FAILED)
             assertThat(project.buildDir / "reports/ktlint/ktlintMainSourceSetCheck/ktlintMainSourceSetCheck.txt").hasContent(
                 """
-                android-library/src/main/kotlin/com/example/android/library/AndroidLibrary.kt:10:16: Unnecessary semicolon (standard:no-semi)
+                src/main/kotlin/com/example/android/library/AndroidLibrary.kt:10:11: Missing spacing around '=' (standard:op-spacing)
                 
-                Summary error count (descending) by rule:
-                  standard:no-semi: 1
+                Summary of violations (descending on total) by by rule:
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Category            | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | standard:op-spacing |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Total               |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
                 """.trimIndent(),
             )
         }

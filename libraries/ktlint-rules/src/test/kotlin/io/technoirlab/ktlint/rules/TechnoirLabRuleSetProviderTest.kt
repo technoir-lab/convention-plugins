@@ -1,6 +1,6 @@
 package io.technoirlab.ktlint.rules
 
-import com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3
+import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.util.ServiceLoader
@@ -10,7 +10,7 @@ class TechnoirLabRuleSetProviderTest {
 
     @Test
     fun `discoverable via ServiceLoader`() {
-        val ruleSetProviders = ServiceLoader.load(RuleSetProviderV3::class.java)
+        val ruleSetProviders = ServiceLoader.load(RuleSetV2Provider::class.java)
 
         assertThat(ruleSetProviders)
             .flatExtracting({ it.id.value })
@@ -27,7 +27,7 @@ class TechnoirLabRuleSetProviderTest {
 
     @Test
     fun `loaded provider and rule IDs are unique`() {
-        val providers = ServiceLoader.load(RuleSetProviderV3::class.java).toList()
+        val providers = ServiceLoader.load(RuleSetV2Provider::class.java).toList()
         val providerIds = providers.map { it.id.value }
         val ruleIds = providers.flatMap { provider -> provider.getRuleProviders().map { it.ruleId.value } }
 

@@ -1,19 +1,19 @@
 package io.technoirlab.ktlint.rules
 
-import com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3
-import com.pinterest.ktlint.rule.engine.core.api.Rule
-import com.pinterest.ktlint.rule.engine.core.api.RuleProvider
-import com.pinterest.ktlint.rule.engine.core.api.RuleSetId
+import io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
+import io.github.ktlint.core.rule.engine.core.api.RuleSetId
+import io.github.ktlint.core.rule.engine.core.api.RuleV2
+import io.github.ktlint.core.rule.engine.core.api.RuleV2Provider
 import java.io.Serial
 
-class TechnoirLabRuleSetProvider : RuleSetProviderV3(RuleSetId(ID)) {
-    override fun getRuleProviders(): Set<RuleProvider> = setOf(
-        RuleProvider { ForbiddenImportRule() },
+class TechnoirLabRuleSetProvider : RuleSetV2Provider(RuleSetId(ID)) {
+    override fun getRuleProviders(): Set<RuleV2Provider> = setOf(
+        RuleV2Provider { ForbiddenImportRule() },
     )
 
     internal companion object {
         internal const val ID = "technoirlab"
-        internal val ABOUT = Rule.About(
+        internal val ABOUT = RuleV2.About(
             maintainer = "Technoir Lab",
             repositoryUrl = "https://github.com/technoir-lab/convention-plugins",
             issueTrackerUrl = "https://github.com/technoir-lab/convention-plugins/issues",

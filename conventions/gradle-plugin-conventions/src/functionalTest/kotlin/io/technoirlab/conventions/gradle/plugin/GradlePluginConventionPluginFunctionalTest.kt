@@ -351,17 +351,23 @@ class GradlePluginConventionPluginFunctionalTest {
         @Test
         fun ktLint() {
             val project = gradleRunner.root.project("example-plugin")
-            project.kotlinFile("com.example.plugin.ExamplePlugin").appendText("\nval answer = 42;\n")
+            project.kotlinFile("com.example.plugin.ExamplePlugin").appendText("\nval answer=42\n")
 
             val buildResult = gradleRunner.build(":example-plugin:ktlintCheck", expectFailure = true)
 
             assertThat(buildResult.task(":example-plugin:ktlintMainSourceSetCheck")?.outcome).isEqualTo(TaskOutcome.FAILED)
             assertThat(project.buildDir / "reports/ktlint/ktlintMainSourceSetCheck/ktlintMainSourceSetCheck.txt").hasContent(
                 """
-                example-plugin/src/main/kotlin/com/example/plugin/ExamplePlugin.kt:21:16: Unnecessary semicolon (standard:no-semi)
+                src/main/kotlin/com/example/plugin/ExamplePlugin.kt:21:11: Missing spacing around '=' (standard:op-spacing)
                 
-                Summary error count (descending) by rule:
-                  standard:no-semi: 1
+                Summary of violations (descending on total) by by rule:
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Category            | Autocorrected | Can be autocorrected | Cannot be autocorrected | Total |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | standard:op-spacing |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
+                  | Total               |       0       |           1          |            0            |   1   |
+                  |---------------------|---------------|----------------------|-------------------------|-------|
                 """.trimIndent(),
             )
         }
