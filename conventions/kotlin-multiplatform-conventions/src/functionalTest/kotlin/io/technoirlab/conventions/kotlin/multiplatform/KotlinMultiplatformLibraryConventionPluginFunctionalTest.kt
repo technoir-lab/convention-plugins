@@ -2,6 +2,7 @@ package io.technoirlab.conventions.kotlin.multiplatform
 
 import io.technoirlab.conventions.common.fixtures.POM_EXPECTED
 import io.technoirlab.conventions.common.fixtures.PROJECT_METADATA
+import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
 import io.technoirlab.conventions.common.fixtures.createBenchmark
 import io.technoirlab.conventions.common.fixtures.createDependencyGraph
@@ -24,6 +25,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
 import java.nio.file.FileSystems
 import kotlin.io.path.appendText
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
 
@@ -208,11 +210,16 @@ class KotlinMultiplatformLibraryConventionPluginFunctionalTest {
             val buildResult = gradleRunner.build(":kmp-library:assembleAndroidMain")
 
             assertThat(buildResult.task(":kmp-library:compileAndroidMain")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+            val classesJar = project.buildDir / "classes.jar"
             FileSystems.newFileSystem(project.buildDir / "outputs/aar/kmp-library.aar").use { aar ->
                 assertThat(aar.getPath("AndroidManifest.xml"))
                     .content()
                     .contains("package=\"kmp.library\"")
                     .contains("android:minSdkVersion=\"26\"")
+                aar.getPath("classes.jar").copyTo(classesJar)
+            }
+            FileSystems.newFileSystem(classesJar).use { jar ->
+                assertThat(jar.getPath("kmp/library/KmpLibrary.class").classFileJavaVersion()).isEqualTo(25)
             }
         }
     }

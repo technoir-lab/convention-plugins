@@ -135,4 +135,4 @@ kotlin {
 }
 ```
 
-The conventions set the target's `namespace` to `packageName`. Unless set explicitly, `compileSdk` and `minSdk` default to the same values as in the [Android conventions](../android-conventions/README.md) (37 and 26), and `lint.targetSdk` defaults to `compileSdk`. Benchmarks are not registered for the Android target.
+The conventions set the target's `namespace` to `packageName`. Unless set explicitly, `compileSdk` and `minSdk` default to the same values as in the [Android conventions](../android-conventions/README.md) (37 and 26), and `lint.targetSdk` defaults to `compileSdk`. The Android Gradle Plugin derives the target's Java compatibility from the [Java toolchain](../common-conventions/README.md#java-toolchain) and does not allow overriding it, so the target compiles to Java 25 bytecode, and Android Lint needs Gradle running on JDK 25 or later. Benchmarks are not registered for the Android target.
