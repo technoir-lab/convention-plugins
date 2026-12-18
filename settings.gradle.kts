@@ -39,6 +39,18 @@ globalSettings {
     }
 }
 
+// Functional test fixtures apply the conventions built here, which configure a JDK 25 toolchain, while this build still applies
+// released conventions with a JDK 21 toolchain. TestKit runs fixture builds on the test JVM, so run functional tests on JDK 25.
+// Remove once conventionPluginsVersion configures a JDK 25 toolchain.
+gradle.lifecycle.beforeProject {
+    pluginManager.withPlugin("java-base") {
+        val javaToolchains = extensions.getByType<JavaToolchainService>()
+        tasks.withType<Test>().named { it == "functionalTest" }.configureEach {
+            javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+        }
+    }
+}
+
 include(":conventions:android-conventions")
 include(":conventions:common-conventions")
 include(":conventions:gradle-plugin-conventions")
