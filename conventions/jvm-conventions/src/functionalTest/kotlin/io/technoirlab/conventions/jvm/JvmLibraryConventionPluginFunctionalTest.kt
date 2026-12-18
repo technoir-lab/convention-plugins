@@ -2,6 +2,7 @@ package io.technoirlab.conventions.jvm
 
 import io.technoirlab.conventions.common.fixtures.POM_EXPECTED
 import io.technoirlab.conventions.common.fixtures.PROJECT_METADATA
+import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
 import io.technoirlab.conventions.common.fixtures.createClass
 import io.technoirlab.conventions.common.fixtures.createRedactedClass
@@ -33,6 +34,15 @@ class JvmLibraryConventionPluginFunctionalTest {
     @Test
     fun `builds successfully`() {
         gradleRunner.build(":jvm-library:build")
+    }
+
+    @Test
+    fun `compiling for the JDK toolchain`() {
+        gradleRunner.build(":jvm-library:classes")
+
+        val project = gradleRunner.root.project("jvm-library")
+        assertThat((project.buildDir / "classes/kotlin/main/com/example/jvm/library/JvmLibrary.class").classFileJavaVersion())
+            .isEqualTo(25)
     }
 
     @Test

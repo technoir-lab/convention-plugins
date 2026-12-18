@@ -15,4 +15,4 @@ internal fun Project.configureJava() {
     }
 }
 
-internal const val JDK_VERSION = 21
+internal const val JDK_VERSION = 25

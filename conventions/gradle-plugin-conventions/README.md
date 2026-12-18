@@ -40,6 +40,11 @@ Coverage reports measure the `api` source set alongside `main`; see
 [common conventions](../common-conventions/README.md#code-coverage). Functional tests are not instrumented, so coverage
 reports do not run them.
 
+## Java compatibility
+
+Plugins compile to Java 25 bytecode with the [Java toolchain](../common-conventions/README.md#java-toolchain), so builds
+that apply them must run Gradle on JDK 25 or later.
+
 ## Kotlin compatibility
 
 `gradlePluginConfig.minGradleVersion` determines Kotlin compatibility. The `api` source set uses
