@@ -16,6 +16,10 @@ internal fun Settings.configureDependencyAnalysis() {
                 primary("org.jetbrains.kotlin:kotlin-gradle-plugin")
                 include("org.jetbrains.kotlin:kotlin-native-utils")
             }
+            bundle("skiko") {
+                primary("org.jetbrains.skiko:skiko")
+                include("org.jetbrains.skiko:skiko-awt")
+            }
         }
         issues {
             all {
