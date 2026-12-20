@@ -15,8 +15,9 @@ Configures the following compiler options:
 
 ## Java toolchain
 
-Java and Kotlin JVM compilations use a JDK 25 toolchain and compile to Java 25 bytecode, including Kotlin Multiplatform
-Android targets. Android application, library and test projects keep Java 21 source and target compatibility.
+Java and Kotlin JVM compilations use a JDK 25 toolchain and compile to Java 25 bytecode. This includes Android projects
+and Kotlin Multiplatform Android targets, whose Java source and target compatibility the Android Gradle Plugin derives
+from the toolchain.
 
 ## Code coverage
 

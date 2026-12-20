@@ -93,4 +93,6 @@ Parcelize and serialization support are opt-in. Enabling Parcelize only applies 
 
 BuildConfig fields use Android's native Java generator and support strings, booleans, integers, longs, floats, and doubles. A variant name addresses an Android build type.
 
+Java source and target compatibility follow the [Java toolchain](../common-conventions/README.md#java-toolchain), so code compiles to Java 25 bytecode, and Android Lint needs Gradle running on JDK 25 or later.
+
 Android Multiplatform, ABI validation, Compose, product flavors, signing, baseline profiles, and executing instrumented tests are not configured by these plugins.

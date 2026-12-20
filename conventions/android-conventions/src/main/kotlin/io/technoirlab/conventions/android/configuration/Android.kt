@@ -14,7 +14,6 @@ import io.technoirlab.conventions.android.api.AndroidApplicationExtension
 import io.technoirlab.conventions.android.api.AndroidCommonExtension
 import io.technoirlab.conventions.android.api.AndroidLibraryExtension
 import io.technoirlab.conventions.android.api.AndroidTestExtension
-import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
@@ -58,8 +57,6 @@ internal fun Project.configureAndroidTest(config: AndroidTestExtension, finalise
 private fun Project.configureAndroidCommon(androidExtension: CommonExtension, config: AndroidCommonExtension) = with(androidExtension) {
     compileOptions.apply {
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
     }
 
     dependencies {
