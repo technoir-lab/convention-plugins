@@ -13,6 +13,11 @@ Configures the following compiler options:
 - `NOTHING_TO_INLINE` warnings are disabled (`-Xwarning-level=NOTHING_TO_INLINE:disabled`).
 - JVM targets use `JvmDefaultMode.NO_COMPATIBILITY`.
 
+## Java toolchain
+
+Java and Kotlin JVM compilations use a JDK 25 toolchain and compile to Java 25 bytecode, including Kotlin Multiplatform
+Android targets. Android application, library and test projects keep Java 21 source and target compatibility.
+
 ## Code coverage
 
 Kover reports measure only shipped code. In JVM projects and in the JVM target of Kotlin Multiplatform projects, that is
