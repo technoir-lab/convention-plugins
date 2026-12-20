@@ -2,6 +2,7 @@ package io.technoirlab.conventions.android
 
 import io.technoirlab.conventions.common.fixtures.POM_EXPECTED
 import io.technoirlab.conventions.common.fixtures.PROJECT_METADATA
+import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
 import io.technoirlab.conventions.common.fixtures.createParcelableClass
 import io.technoirlab.conventions.common.fixtures.createRedactedClass
@@ -19,7 +20,9 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import java.nio.file.FileSystems
 import kotlin.io.path.appendText
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
@@ -32,6 +35,20 @@ class AndroidLibraryConventionPluginFunctionalTest {
     @Test
     fun `builds successfully`() {
         gradleRunner.build(":android-library:build")
+    }
+
+    @Test
+    fun `compiling for the JDK toolchain`() {
+        gradleRunner.build(":android-library:assembleRelease")
+
+        val project = gradleRunner.root.project("android-library")
+        val classesJar = project.buildDir / "classes.jar"
+        FileSystems.newFileSystem(project.buildDir / "outputs/aar/android-library-release.aar").use { aar ->
+            aar.getPath("classes.jar").copyTo(classesJar)
+        }
+        FileSystems.newFileSystem(classesJar).use { jar ->
+            assertThat(jar.getPath("com/example/android/library/AndroidLibrary.class").classFileJavaVersion()).isEqualTo(25)
+        }
     }
 
     @Test
