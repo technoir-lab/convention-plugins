@@ -6,7 +6,7 @@ pluginManagement {
         mavenLocal()
     }
     plugins {
-        val conventionPluginsVersion = "v64"
+        val conventionPluginsVersion = "v65"
         id("io.technoirlab.conventions.gradle-plugin") version conventionPluginsVersion
         id("io.technoirlab.conventions.jvm-application") version conventionPluginsVersion
         id("io.technoirlab.conventions.jvm-library") version conventionPluginsVersion
@@ -36,18 +36,6 @@ globalSettings {
         description = "Conventions as code for Gradle projects."
         developer(name = "technoir", email = "technoir.dev@gmail.com")
         license(name = "The Apache Software License, Version 2.0", url = "https://www.apache.org/licenses/LICENSE-2.0.txt")
-    }
-}
-
-// Functional test fixtures apply the conventions built here, which configure a JDK 25 toolchain, while this build still applies
-// released conventions with a JDK 21 toolchain. TestKit runs fixture builds on the test JVM, so run functional tests on JDK 25.
-// Remove once conventionPluginsVersion configures a JDK 25 toolchain.
-gradle.lifecycle.beforeProject {
-    pluginManager.withPlugin("java-base") {
-        val javaToolchains = extensions.getByType<JavaToolchainService>()
-        tasks.withType<Test>().named { it == "functionalTest" }.configureEach {
-            javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
-        }
     }
 }
 
