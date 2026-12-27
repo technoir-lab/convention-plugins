@@ -11,9 +11,11 @@ import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.invoke
 import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinNativeTargetConfigurator.Companion.RUN_GROUP
@@ -35,6 +37,10 @@ internal fun Project.configureKotlinMultiplatform(
 ) {
     configure<KmpExtension> {
         applyDefaultHierarchyTemplate()
+
+        // The compiler disables the checker by default for language versions below 2.5.
+        @OptIn(ExperimentalKotlinGradlePluginApi::class)
+        returnValueCheckerMode.convention(ReturnValueCheckerMode.Check)
 
         compilerOptions {
             configure(kotlinConfig)

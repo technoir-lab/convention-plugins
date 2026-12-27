@@ -8,12 +8,14 @@ import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinCommonCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinProjectExtension
+import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import org.jetbrains.kotlin.gradle.dsl.abi.BinariesSource
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.samWithReceiver.gradle.SamWithReceiverExtension
@@ -22,7 +24,13 @@ fun Project.configureKotlin(
     kotlinConfig: Provider<KotlinConfig> = provider { KotlinConfig.DEFAULT },
     enableAbiValidation: Provider<Boolean> = provider { false },
 ) {
-    when (val kotlinExtension = extensions.getByType<KotlinProjectExtension>()) {
+    val kotlinExtension = extensions.getByType<KotlinProjectExtension>()
+
+    // The compiler disables the checker by default for language versions below 2.5.
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    kotlinExtension.returnValueCheckerMode.convention(ReturnValueCheckerMode.Check)
+
+    when (kotlinExtension) {
         is KotlinAndroidProjectExtension -> kotlinExtension.compilerOptions.configure(kotlinConfig)
         is KotlinJvmProjectExtension -> kotlinExtension.compilerOptions.configure(kotlinConfig)
     }
@@ -67,7 +75,6 @@ fun KotlinCommonCompilerOptions.configure(kotlinConfig: Provider<KotlinConfig>) 
     extraWarnings.set(true)
     freeCompilerArgs.addAll(
         "-Xconsistent-data-class-copy-visibility",
-        "-Xreturn-value-checker=check",
         "-Xwarning-level=${KotlinDiagnostics.NOTHING_TO_INLINE}:disabled",
     )
 }
