@@ -1,6 +1,6 @@
 [versions]
-android-gradle-plugin = "9.5.0"
-android-tools = "32.5.0"
+android-gradle-plugin = "9.5.3"
+android-tools = "32.5.3"
 assertj = "3.27.7"
 buildconfig = "6.1.2"
 dependency-analysis-gradle-plugin = "3.21.0"
