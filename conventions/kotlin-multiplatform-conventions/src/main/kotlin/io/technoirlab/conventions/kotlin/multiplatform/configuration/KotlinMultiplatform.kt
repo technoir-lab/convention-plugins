@@ -21,7 +21,6 @@ import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinNativeTargetConfigurator.Companion.RUN_GROUP
 import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.Executable
-import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinAndroidTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.targets.js.dsl.KotlinWasmJsTargetDsl
@@ -49,7 +48,6 @@ internal fun Project.configureKotlinMultiplatform(
 
         targets.configureEach {
             when (this) {
-                is KotlinAndroidTarget -> configureJvmTarget()
                 is KotlinJvmTarget -> configureJvmTarget()
                 is KotlinNativeTarget -> configureNativeTarget(executable)
                 is KotlinWasmJsTargetDsl -> configureJsTarget(executable)
