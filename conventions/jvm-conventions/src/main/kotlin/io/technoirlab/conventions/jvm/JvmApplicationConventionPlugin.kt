@@ -48,7 +48,7 @@ class JvmApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
 
         configureApplication(config)
-        configureKotlin(enableAbiValidation = config.buildFeatures.abiValidation)
+        configureKotlin(config.minJavaVersion, enableAbiValidation = config.buildFeatures.abiValidation)
     }
 
     private fun Project.configureApplication(config: JvmApplicationExtension) {

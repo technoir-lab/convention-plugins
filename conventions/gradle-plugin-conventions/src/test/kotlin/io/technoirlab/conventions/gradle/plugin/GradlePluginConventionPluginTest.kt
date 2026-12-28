@@ -6,6 +6,7 @@ import io.technoirlab.gradle.test.kit.evaluate
 import io.technoirlab.gradle.test.kit.subProject
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.api.Project
+import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.provider.Provider
 import org.gradle.api.publish.PublishingExtension
@@ -70,6 +71,26 @@ class GradlePluginConventionPluginTest {
     }
 
     @Test
+    fun `plugin and its API target Java 21 by default`() {
+        project.apply(plugin = "io.technoirlab.conventions.gradle-plugin")
+
+        project.evaluate()
+
+        assertThat(project.targetJvmVersion("runtimeElements")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("apiRuntimeElements")).isEqualTo(21)
+    }
+
+    @Test
+    fun `tests target the toolchain`() {
+        project.apply(plugin = "io.technoirlab.conventions.gradle-plugin")
+
+        project.evaluate()
+
+        assertThat(project.targetJvmVersion("testRuntimeClasspath")).isEqualTo(25)
+        assertThat(project.targetJvmVersion("functionalTestRuntimeClasspath")).isEqualTo(25)
+    }
+
+    @Test
     fun `publications use custom Maven coordinates`() {
         project.extra["project.groupId"] = "com.example"
         project.extra["project.version"] = "v1"
@@ -98,4 +119,7 @@ class GradlePluginConventionPluginTest {
         val capability = project.configurations.getByName("apiApiElements").outgoing.capabilities.single()
         assertThat("${capability.group}:${capability.name}:${capability.version}").isEqualTo("com.custom:example-plugin-api:2.0.0")
     }
+
+    private fun Project.targetJvmVersion(configurationName: String): Int? =
+        configurations.getByName(configurationName).attributes.getAttribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE)
 }

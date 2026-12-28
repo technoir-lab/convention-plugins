@@ -14,6 +14,7 @@ import io.technoirlab.conventions.android.api.AndroidApplicationExtension
 import io.technoirlab.conventions.android.api.AndroidCommonExtension
 import io.technoirlab.conventions.android.api.AndroidLibraryExtension
 import io.technoirlab.conventions.android.api.AndroidTestExtension
+import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
@@ -71,6 +72,12 @@ private fun Project.configureAndroidCommonAfterEvaluate(androidExtension: Common
 
         defaultConfig.apply {
             minSdk = config.minSdk.get()
+        }
+
+        compileOptions.apply {
+            val javaVersion = JavaVersion.toVersion(config.minJavaVersion.get())
+            sourceCompatibility = javaVersion
+            targetCompatibility = javaVersion
         }
     }
 

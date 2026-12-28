@@ -14,6 +14,9 @@ kotlinMultiplatformApplication {
     // The base package name
     packageName = "com.example.kmp.application"
 
+    // The minimum supported Java version. Defaults to 21.
+    minJavaVersion = 25
+
     // Optional build features
     buildFeatures {
         // Enable ABI validation. Disabled by default.
@@ -70,6 +73,9 @@ kotlinMultiplatformLibrary {
     // The base package name
     packageName = "com.example.kmp.library"
 
+    // The minimum supported Java version. Defaults to 21.
+    minJavaVersion = 25
+
     // Optional build features
     buildFeatures {
         // Enable ABI validation. Disabled by default.
@@ -120,6 +126,18 @@ kotlin.publicationFormat=LEGACY_MULTIPLE_PUBLICATIONS
 
 Setting `kotlin.publishing.publicationFormat` in the build script also overrides the convention.
 
+### Java compatibility
+
+JVM targets declare the Java version that they compile to in the `org.gradle.jvm.version` attribute, which the Kotlin
+Gradle plugin [doesn't set](https://youtrack.jetbrains.com/issue/KT-36942). Gradle then rejects a library that needs a newer
+Java version than its consumer targets, instead of letting it fail at runtime. The version follows `jvmTarget`, which
+defaults to [`minJavaVersion`](../common-conventions/README.md#java-toolchain). It always describes the compiled bytecode, so a version
+set in the target's `attributes` is ignored.
+
+Java and Kotlin/JVM projects check the attribute by default. Kotlin Multiplatform projects check it only when they use these
+conventions. Within a build, Android targets declare it too, so that Java projects don't match their variants when the version of the
+JVM target is too new. Published Android variants don't declare it, and Android projects don't check it.
+
 ## Android target
 
 Apply the Android Gradle Plugin's `com.android.kotlin.multiplatform.library` plugin alongside either convention to add an Android target:
@@ -135,4 +153,4 @@ kotlin {
 }
 ```
 
-The conventions set the target's `namespace` to `packageName`. Unless set explicitly, `compileSdk` and `minSdk` default to the same values as in the [Android conventions](../android-conventions/README.md) (37 and 26), and `lint.targetSdk` defaults to `compileSdk`. The Android Gradle Plugin derives the target's Java compatibility from the [Java toolchain](../common-conventions/README.md#java-toolchain) and does not allow overriding it, so the target compiles to Java 25 bytecode, and Android Lint needs Gradle running on JDK 25 or later. Benchmarks are not registered for the Android target.
+The conventions set the target's `namespace` to `packageName`. Unless set explicitly, `compileSdk` and `minSdk` default to the same values as in the [Android conventions](../android-conventions/README.md) (37 and 26), and `lint.targetSdk` defaults to `compileSdk`. The target compiles to the bytecode of [`minJavaVersion`](../common-conventions/README.md#java-toolchain), which is Java 21 by default, and Android Lint needs Gradle running on that version or later. Benchmarks are not registered for the Android target.

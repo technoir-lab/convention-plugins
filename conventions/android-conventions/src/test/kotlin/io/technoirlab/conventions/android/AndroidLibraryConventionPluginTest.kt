@@ -7,6 +7,7 @@ import io.technoirlab.gradle.test.kit.createRootProject
 import io.technoirlab.gradle.test.kit.evaluate
 import io.technoirlab.gradle.test.kit.subProject
 import org.assertj.core.api.Assertions.assertThat
+import org.gradle.api.JavaVersion
 import org.gradle.api.Project
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
@@ -49,6 +50,17 @@ class AndroidLibraryConventionPluginTest {
         project.evaluate()
 
         assertThat(project.the<LibraryExtension>().lint.targetSdk).isEqualTo(DEFAULT_COMPILE_SDK)
+    }
+
+    @Test
+    fun `targets Java 21 by default`() {
+        project.apply(plugin = "io.technoirlab.conventions.android-library")
+
+        project.evaluate()
+
+        val compileOptions = project.the<LibraryExtension>().compileOptions
+        assertThat(compileOptions.sourceCompatibility).isEqualTo(JavaVersion.VERSION_21)
+        assertThat(compileOptions.targetCompatibility).isEqualTo(JavaVersion.VERSION_21)
     }
 
     @Test

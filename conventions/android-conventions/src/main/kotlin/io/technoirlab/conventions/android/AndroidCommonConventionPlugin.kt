@@ -1,7 +1,6 @@
 package io.technoirlab.conventions.android
 
 import io.technoirlab.conventions.common.CommonConventionPlugin
-import io.technoirlab.conventions.common.configuration.configureKotlin
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
@@ -14,7 +13,5 @@ class AndroidCommonConventionPlugin : Plugin<Project> {
         pluginManager.apply(CommonConventionPlugin::class)
         pluginManager.apply("com.google.devtools.ksp")
         pluginManager.apply("org.jlleitschuh.gradle.ktlint")
-
-        configureKotlin()
     }
 }

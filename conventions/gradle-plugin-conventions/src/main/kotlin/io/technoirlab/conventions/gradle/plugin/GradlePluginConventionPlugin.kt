@@ -63,6 +63,7 @@ class GradlePluginConventionPlugin : Plugin<Project> {
         )
 
         configureKotlin(
+            minJavaVersion = config.minJavaVersion,
             kotlinConfig = gradleVersion.map { it.implementationKotlinConfig },
             enableAbiValidation = config.buildFeatures.abiValidation,
         )

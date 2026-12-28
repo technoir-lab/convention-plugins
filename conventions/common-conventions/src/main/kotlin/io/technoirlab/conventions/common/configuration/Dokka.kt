@@ -42,8 +42,6 @@ fun Project.configureDokka(environment: Environment, docsFormats: Set<DocsFormat
         val sourceUrl = environment.getSourceUrl(srcDir, layout.settingsDirectory)
         val externalLinks = getExternalLinks(gradle.gradleVersion)
         dokkaSourceSets.configureEach {
-            jdkVersion.set(JDK_VERSION)
-
             perPackageOption {
                 matchingRegex.set(".+\\.internal.*")
                 suppress.set(true)
