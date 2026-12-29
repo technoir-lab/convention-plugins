@@ -5,12 +5,17 @@ import io.technoirlab.gradle.test.kit.createRootProject
 import io.technoirlab.gradle.test.kit.evaluate
 import io.technoirlab.gradle.test.kit.subProject
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.gradle.api.Project
+import org.gradle.api.attributes.java.TargetJvmVersion
+import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
+import org.gradle.api.tasks.compile.JavaCompile
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.extra
+import org.gradle.kotlin.dsl.named
 import org.gradle.kotlin.dsl.the
 import org.gradle.kotlin.dsl.withType
 import org.junit.jupiter.api.BeforeEach
@@ -38,6 +43,68 @@ class JvmLibraryConventionPluginTest {
     }
 
     @Test
+    fun `targets Java 21 with the JDK 25 toolchain by default`() {
+        project.apply(plugin = "io.technoirlab.conventions.jvm-library")
+
+        project.evaluate()
+
+        assertThat(project.toolchainVersion()).isEqualTo(25)
+        assertThat(project.targetJvmVersion("apiElements")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("runtimeElements")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("compileClasspath")).isEqualTo(21)
+    }
+
+    @Test
+    fun `tests target the toolchain`() {
+        project.apply(plugin = "io.technoirlab.conventions.jvm-library")
+
+        project.evaluate()
+
+        assertThat(project.targetJvmVersion("testCompileClasspath")).isEqualTo(25)
+        assertThat(project.targetJvmVersion("testRuntimeClasspath")).isEqualTo(25)
+        assertThat(project.targetJvmVersion("testFixturesCompileClasspath")).isEqualTo(25)
+        assertThat(project.targetJvmVersion("testFixturesApiElements")).isEqualTo(25)
+    }
+
+    @Test
+    fun `minimum Java version above the default toolchain raises the toolchain`() {
+        project.apply(plugin = "io.technoirlab.conventions.jvm-library")
+        project.configure<JvmLibraryExtension> {
+            minJavaVersion.set(26)
+        }
+
+        project.evaluate()
+
+        assertThat(project.toolchainVersion()).isEqualTo(26)
+        assertThat(project.targetJvmVersion("apiElements")).isEqualTo(26)
+    }
+
+    @Test
+    fun `Java release cannot be changed directly`() {
+        project.apply(plugin = "io.technoirlab.conventions.jvm-library")
+        val release = project.tasks.named<JavaCompile>("compileJava").get().options.release
+
+        assertThatThrownBy { release.set(17) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("cannot be changed any further")
+        assertThat(release.get()).isEqualTo(21)
+    }
+
+    @Test
+    fun `minimum Java version applies when the common conventions are applied first`() {
+        project.apply(plugin = "io.technoirlab.conventions.common")
+        project.apply(plugin = "io.technoirlab.conventions.jvm-library")
+        project.configure<JvmLibraryExtension> {
+            minJavaVersion.set(17)
+        }
+
+        project.evaluate()
+
+        assertThat(project.toolchainVersion()).isEqualTo(25)
+        assertThat(project.targetJvmVersion("apiElements")).isEqualTo(17)
+    }
+
+    @Test
     fun `publications use custom Maven coordinates`() {
         project.extra["project.groupId"] = "com.example"
         project.extra["project.version"] = "v1"
@@ -51,4 +118,9 @@ class JvmLibraryConventionPluginTest {
 
         assertThat(publications.map { "${it.groupId}:${it.artifactId}:${it.version}" }).containsExactly("com.example:jvm-library:v1")
     }
+
+    private fun Project.toolchainVersion(): Int = the<JavaPluginExtension>().toolchain.languageVersion.get().asInt()
+
+    private fun Project.targetJvmVersion(configurationName: String): Int? =
+        configurations.getByName(configurationName).attributes.getAttribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE)
 }

@@ -8,6 +8,7 @@ import org.gradle.api.Project
 import org.gradle.api.plugins.jvm.JvmTestSuite
 import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.the
 import org.gradle.kotlin.dsl.withType
 import org.gradle.testing.base.TestingExtension
 
@@ -34,4 +35,11 @@ fun JvmTestSuite.configureTestSuite(testTaskConfiguration: Action<Test>) {
     }
 }
 
+/**
+ * Whether the source set contains only test code: it belongs to a test suite or contains test fixtures.
+ */
+internal fun Project.isTestSourceSet(name: String): Boolean =
+    name == TEST_FIXTURES_SOURCE_SET || name in the<TestingExtension>().suites.names
+
 private const val DEFAULT_TEST_SUITE = "test"
+private const val TEST_FIXTURES_SOURCE_SET = "testFixtures"

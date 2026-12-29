@@ -3,23 +3,22 @@ package io.technoirlab.conventions.kotlin.multiplatform.configuration
 import io.technoirlab.conventions.common.configuration.KotlinConfig
 import io.technoirlab.conventions.common.configuration.KotlinLibraries
 import io.technoirlab.conventions.common.configuration.configure
+import io.technoirlab.conventions.common.configuration.configureJavaCompatibility
+import io.technoirlab.conventions.common.configuration.configureJvm
 import io.technoirlab.conventions.kotlin.multiplatform.api.KotlinMultiplatformExtension
 import io.technoirlab.core.capitalized
 import org.gradle.api.Project
+import org.gradle.api.attributes.java.TargetJvmVersion
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.invoke
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
-import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
-import org.jetbrains.kotlin.gradle.dsl.KotlinJvmCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.ReturnValueCheckerMode
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 import org.jetbrains.kotlin.gradle.plugin.KotlinCompilation
 import org.jetbrains.kotlin.gradle.plugin.KotlinNativeTargetConfigurator.Companion.RUN_GROUP
-import org.jetbrains.kotlin.gradle.plugin.KotlinTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.Executable
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
@@ -48,7 +47,7 @@ internal fun Project.configureKotlinMultiplatform(
 
         targets.configureEach {
             when (this) {
-                is KotlinJvmTarget -> configureJvmTarget()
+                is KotlinJvmTarget -> configureJvmTarget(config.minJavaVersion)
                 is KotlinNativeTarget -> configureNativeTarget(executable)
                 is KotlinWasmJsTargetDsl -> configureJsTarget(executable)
             }
@@ -65,7 +64,7 @@ internal fun Project.configureKotlinMultiplatform(
     }
 
     pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
-        configureAndroidTarget(config.packageName)
+        configureAndroidTarget(config.packageName, config.minJavaVersion)
     }
 
     afterEvaluate {
@@ -84,9 +83,14 @@ internal fun Project.configureKotlinMultiplatform(
     }
 }
 
-internal fun <T> T.configureJvmTarget() where T : KotlinTarget, T : HasConfigurableKotlinCompilerOptions<KotlinJvmCompilerOptions> {
-    compilerOptions {
-        jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
+private fun KotlinJvmTarget.configureJvmTarget(minJavaVersion: Provider<Int>) {
+    compilerOptions.configureJvm(minJavaVersion)
+
+    compilations.configureEach {
+        val javaVersion = configureJavaCompatibility(compileJavaTaskProvider) { name == KotlinCompilation.MAIN_COMPILATION_NAME }
+        // The Kotlin Gradle plugin doesn't declare the version (https://youtrack.jetbrains.com/issue/KT-36942), so consumers on an older
+        // Java version would resolve the library and fail with UnsupportedClassVersionError at runtime.
+        attributes.attributeProvider(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, javaVersion)
     }
 }
 

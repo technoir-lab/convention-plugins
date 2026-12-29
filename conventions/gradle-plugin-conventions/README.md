@@ -14,6 +14,9 @@ gradlePluginConfig {
     // The base package name
     packageName = "com.example.gradle.plugin"
 
+    // The minimum supported Java version. Defaults to 21.
+    minJavaVersion = 25
+
     // Optional build features
     buildFeatures {
         // Disable ABI validation. Enabled by default.
@@ -42,8 +45,8 @@ reports do not run them.
 
 ## Java compatibility
 
-Plugins compile to Java 25 bytecode with the [Java toolchain](../common-conventions/README.md#java-toolchain), so builds
-that apply them must run Gradle on JDK 25 or later.
+`gradlePluginConfig.minJavaVersion` determines the [Java version](../common-conventions/README.md#java-toolchain) that plugins
+compile to. Builds that apply them must run Gradle on that version or later, which is JDK 21 by default.
 
 ## Kotlin compatibility
 

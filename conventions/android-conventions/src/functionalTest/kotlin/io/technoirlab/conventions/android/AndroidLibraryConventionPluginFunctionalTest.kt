@@ -2,14 +2,16 @@ package io.technoirlab.conventions.android
 
 import io.technoirlab.conventions.common.fixtures.POM_EXPECTED
 import io.technoirlab.conventions.common.fixtures.PROJECT_METADATA
-import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
+import io.technoirlab.conventions.common.fixtures.aarClassJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
+import io.technoirlab.conventions.common.fixtures.createJavaClass
 import io.technoirlab.conventions.common.fixtures.createParcelableClass
 import io.technoirlab.conventions.common.fixtures.createRedactedClass
 import io.technoirlab.conventions.common.fixtures.createRedactedTest
 import io.technoirlab.conventions.common.fixtures.createSerializableClass
 import io.technoirlab.conventions.common.fixtures.createTest
 import io.technoirlab.conventions.common.fixtures.createTestFixture
+import io.technoirlab.gradle.test.kit.GradleProject
 import io.technoirlab.gradle.test.kit.GradleRunnerExtension
 import io.technoirlab.gradle.test.kit.appendBuildScript
 import io.technoirlab.gradle.test.kit.buildDir
@@ -20,9 +22,7 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
-import java.nio.file.FileSystems
 import kotlin.io.path.appendText
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.div
@@ -35,20 +35,6 @@ class AndroidLibraryConventionPluginFunctionalTest {
     @Test
     fun `builds successfully`() {
         gradleRunner.build(":android-library:build")
-    }
-
-    @Test
-    fun `compiling for the JDK toolchain`() {
-        gradleRunner.build(":android-library:assembleRelease")
-
-        val project = gradleRunner.root.project("android-library")
-        val classesJar = project.buildDir / "classes.jar"
-        FileSystems.newFileSystem(project.buildDir / "outputs/aar/android-library-release.aar").use { aar ->
-            aar.getPath("classes.jar").copyTo(classesJar)
-        }
-        FileSystems.newFileSystem(classesJar).use { jar ->
-            assertThat(jar.getPath("com/example/android/library/AndroidLibrary.class").classFileJavaVersion()).isEqualTo(25)
-        }
     }
 
     @Test
@@ -85,6 +71,39 @@ class AndroidLibraryConventionPluginFunctionalTest {
         assertThat(packageDir / "-release-only/index.html").exists()
         assertThat(packageDir / "-debug-only").doesNotExist()
         assertThat(project.buildDir / "dokka/html/android-library/com.example.android.library.internal").doesNotExist()
+    }
+
+    @Nested
+    inner class JavaCompatibility {
+        @Test
+        fun `compiling for Java 21 by default`() {
+            val project = gradleRunner.root.project("android-library")
+                .createJavaClass()
+
+            gradleRunner.build(":android-library:assemble")
+
+            for (variant in listOf("debug", "release")) {
+                assertThat(project.classJavaVersion("com.example.android.library.AndroidLibrary", variant)).isEqualTo(21)
+                assertThat(project.classJavaVersion("com.example.JavaClass", variant)).isEqualTo(21)
+            }
+        }
+
+        @Test
+        fun `compiling for a custom minimum Java version`() {
+            val project = gradleRunner.root.project("android-library")
+                .appendBuildScript("androidLibrary.minJavaVersion = 25")
+                .createJavaClass()
+
+            gradleRunner.build(":android-library:assemble")
+
+            for (variant in listOf("debug", "release")) {
+                assertThat(project.classJavaVersion("com.example.android.library.AndroidLibrary", variant)).isEqualTo(25)
+                assertThat(project.classJavaVersion("com.example.JavaClass", variant)).isEqualTo(25)
+            }
+        }
+
+        private fun GradleProject.classJavaVersion(className: String, variant: String): Int =
+            (buildDir / "outputs/aar/android-library-$variant.aar").aarClassJavaVersion(className)
     }
 
     @Nested

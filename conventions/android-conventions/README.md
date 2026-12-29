@@ -93,6 +93,6 @@ Parcelize and serialization support are opt-in. Enabling Parcelize only applies 
 
 BuildConfig fields use Android's native Java generator and support strings, booleans, integers, longs, floats, and doubles. A variant name addresses an Android build type.
 
-Java source and target compatibility follow the [Java toolchain](../common-conventions/README.md#java-toolchain), so code compiles to Java 25 bytecode, and Android Lint needs Gradle running on JDK 25 or later.
+Java source and target compatibility follow `minJavaVersion`, so code compiles to [Java 21 bytecode by default](../common-conventions/README.md#java-toolchain). Set `minJavaVersion` to change it: the conventions overwrite `compileOptions`, and a different `jvmTarget` fails the build. Android Lint needs Gradle running on that version or later, and the Android Gradle Plugin limits how high it can be.
 
 Android Multiplatform, ABI validation, Compose, product flavors, signing, baseline profiles, and executing instrumented tests are not configured by these plugins.

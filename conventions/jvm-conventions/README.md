@@ -1,7 +1,8 @@
 JVM conventions
 ===============
 
-See [common conventions](../common-conventions/README.md#kotlin-compiler-options) for shared Kotlin compiler options.
+See common conventions for shared [Kotlin compiler options](../common-conventions/README.md#kotlin-compiler-options)
+and the [Java version](../common-conventions/README.md#java-toolchain).
 
 ## JVM application
 
@@ -13,6 +14,9 @@ plugins {
 jvmApplication {
     // The base package name
     packageName = "com.example.jvm.application"
+
+    // The minimum supported Java version. Defaults to 21.
+    minJavaVersion = 25
 
     // The name of the application's main class
     mainClass = ".MainKt"
@@ -50,6 +54,9 @@ plugins {
 jvmLibrary {
     // The base package name
     packageName = "com.example.jvm.library"
+
+    // The minimum supported Java version. Defaults to 21.
+    minJavaVersion = 25
 
     // Optional build features
     buildFeatures {

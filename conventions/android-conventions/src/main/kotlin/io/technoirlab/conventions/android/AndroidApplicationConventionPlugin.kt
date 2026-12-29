@@ -6,6 +6,7 @@ import io.technoirlab.conventions.android.configuration.configureBuildConfig
 import io.technoirlab.conventions.android.configuration.configureKotlinParcelize
 import io.technoirlab.conventions.android.configuration.configureUnitTests
 import io.technoirlab.conventions.android.internal.AndroidApplicationExtensionImpl
+import io.technoirlab.conventions.common.configuration.configureKotlin
 import io.technoirlab.conventions.common.configuration.configureKotlinSerialization
 import io.technoirlab.conventions.common.configuration.configureRedacted
 import org.gradle.api.Plugin
@@ -31,6 +32,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         pluginManager.apply("com.android.application")
         pluginManager.apply(AndroidCommonConventionPlugin::class)
         pluginManager.apply("org.jetbrains.kotlinx.kover")
+
+        configureKotlin(config.minJavaVersion)
 
         configureAndroidApplication(config) { androidExtension ->
             configureUnitTests(androidExtension)

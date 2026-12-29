@@ -3,7 +3,9 @@ package io.technoirlab.conventions.common.fixtures
 import io.technoirlab.gradle.test.kit.GradleProject
 import io.technoirlab.gradle.test.kit.kotlinFile
 import org.intellij.lang.annotations.Language
+import java.nio.file.Path
 import kotlin.io.path.createParentDirectories
+import kotlin.io.path.div
 import kotlin.io.path.writeText
 
 fun GradleProject.createClass(className: String, variant: String) = apply {
@@ -17,6 +19,24 @@ fun GradleProject.createClass(className: String, variant: String) = apply {
             package $packageName
             
             class $classNameWithoutPackage
+            """.trimIndent(),
+        )
+}
+
+fun GradleProject.javaFile(className: String, variant: String = "main"): Path =
+    dir / "src/$variant/java/${className.replace('.', '/')}.java"
+
+fun GradleProject.createJavaClass(className: String = "com.example.JavaClass", variant: String = "main") = apply {
+    val packageName = className.substringBeforeLast('.')
+    val classNameWithoutPackage = className.substringAfterLast('.')
+    javaFile(className, variant)
+        .createParentDirectories()
+        .writeText(
+            // language=java
+            """
+            package $packageName;
+            
+            public class $classNameWithoutPackage {}
             """.trimIndent(),
         )
 }

@@ -10,6 +10,7 @@ import io.technoirlab.conventions.android.internal.AndroidLibraryExtensionImpl
 import io.technoirlab.conventions.common.configuration.DocsFormat
 import io.technoirlab.conventions.common.configuration.PublishingOptions
 import io.technoirlab.conventions.common.configuration.configureDokka
+import io.technoirlab.conventions.common.configuration.configureKotlin
 import io.technoirlab.conventions.common.configuration.configureKotlinSerialization
 import io.technoirlab.conventions.common.configuration.configurePublishing
 import io.technoirlab.conventions.common.configuration.configureRedacted
@@ -45,6 +46,7 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             docsFormats = setOf(DocsFormat.Javadoc),
         )
 
+        configureKotlin(config.minJavaVersion)
         configureDokka(environment, DocsFormat.All)
         configurePublishing(publishingOptions, config.metadata, environment)
 

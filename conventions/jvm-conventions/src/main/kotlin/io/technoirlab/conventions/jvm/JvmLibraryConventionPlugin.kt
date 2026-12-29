@@ -56,7 +56,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
             docsFormats = setOf(DocsFormat.Javadoc),
         )
 
-        configureKotlin(enableAbiValidation = config.buildFeatures.abiValidation)
+        configureKotlin(config.minJavaVersion, enableAbiValidation = config.buildFeatures.abiValidation)
         configureDokka(environment, DocsFormat.All)
         configurePublishing(publishingOptions, config.metadata, environment)
     }

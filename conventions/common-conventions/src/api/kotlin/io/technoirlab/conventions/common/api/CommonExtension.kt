@@ -17,6 +17,12 @@ interface CommonExtension {
     val packageName: Property<String>
 
     /**
+     * Minimum Java version supported by the project. Java and Kotlin/JVM code compiles to its bytecode and
+     * can only use its API. Defaults to 21.
+     */
+    val minJavaVersion: Property<Int>
+
+    /**
      * Information about the project.
      */
     @get:Nested

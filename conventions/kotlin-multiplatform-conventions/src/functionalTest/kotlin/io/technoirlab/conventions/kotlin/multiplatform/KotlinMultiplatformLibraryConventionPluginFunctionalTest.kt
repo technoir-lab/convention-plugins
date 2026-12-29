@@ -2,13 +2,15 @@ package io.technoirlab.conventions.kotlin.multiplatform
 
 import io.technoirlab.conventions.common.fixtures.POM_EXPECTED
 import io.technoirlab.conventions.common.fixtures.PROJECT_METADATA
-import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
+import io.technoirlab.conventions.common.fixtures.aarClassJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
 import io.technoirlab.conventions.common.fixtures.createBenchmark
 import io.technoirlab.conventions.common.fixtures.createDependencyGraph
+import io.technoirlab.conventions.common.fixtures.createJavaClass
 import io.technoirlab.conventions.common.fixtures.createRedactedClass
 import io.technoirlab.conventions.common.fixtures.createRedactedTest
 import io.technoirlab.conventions.common.fixtures.createSerializableClass
+import io.technoirlab.conventions.common.fixtures.jarClassJavaVersion
 import io.technoirlab.gradle.test.kit.Generator
 import io.technoirlab.gradle.test.kit.GradleRunnerExtension
 import io.technoirlab.gradle.test.kit.appendBuildScript
@@ -18,16 +20,20 @@ import io.technoirlab.gradle.test.kit.generatedFile
 import io.technoirlab.gradle.test.kit.jarEntries
 import io.technoirlab.gradle.test.kit.kotlinFile
 import io.technoirlab.gradle.test.kit.replaceText
+import io.technoirlab.gradle.test.kit.settingsScript
 import org.assertj.core.api.Assertions.assertThat
 import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.nio.file.FileSystems
 import kotlin.io.path.appendText
-import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
+import kotlin.io.path.listDirectoryEntries
+import kotlin.io.path.writeText
 
 class KotlinMultiplatformLibraryConventionPluginFunctionalTest {
     @RegisterExtension
@@ -210,17 +216,137 @@ class KotlinMultiplatformLibraryConventionPluginFunctionalTest {
             val buildResult = gradleRunner.build(":kmp-library:assembleAndroidMain")
 
             assertThat(buildResult.task(":kmp-library:compileAndroidMain")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
-            val classesJar = project.buildDir / "classes.jar"
             FileSystems.newFileSystem(project.buildDir / "outputs/aar/kmp-library.aar").use { aar ->
                 assertThat(aar.getPath("AndroidManifest.xml"))
                     .content()
                     .contains("package=\"kmp.library\"")
                     .contains("android:minSdkVersion=\"26\"")
-                aar.getPath("classes.jar").copyTo(classesJar)
             }
-            FileSystems.newFileSystem(classesJar).use { jar ->
-                assertThat(jar.getPath("kmp/library/KmpLibrary.class").classFileJavaVersion()).isEqualTo(25)
+        }
+    }
+
+    @Nested
+    inner class JavaCompatibility {
+        @ParameterizedTest
+        @CsvSource(
+            "'',21",
+            "kotlinMultiplatformLibrary.minJavaVersion = 25,25",
+        )
+        fun `compiling for the minimum Java version`(buildScript: String, expectedJavaVersion: Int) {
+            val project = gradleRunner.root.project("kmp-library")
+                .appendBuildScript(
+                    """
+                    kotlin {
+                        android {
+                            withJava()
+                        }
+                    }
+                    $buildScript
+                    """.trimIndent(),
+                )
+                .createJavaClass(variant = "jvmMain")
+                .createJavaClass(variant = "androidMain")
+
+            gradleRunner.build(":kmp-library:jvmJar", ":kmp-library:assembleAndroidMain")
+
+            val jvmJar = (project.buildDir / "libs").listDirectoryEntries("kmp-library-jvm*.jar").single()
+            val aar = project.buildDir / "outputs/aar/kmp-library.aar"
+            assertThat(listOf("kmp.library.KmpLibrary", "com.example.JavaClass")).allSatisfy { className ->
+                assertThat(jvmJar.jarClassJavaVersion(className)).isEqualTo(expectedJavaVersion)
+                assertThat(aar.aarClassJavaVersion(className)).isEqualTo(expectedJavaVersion)
             }
+        }
+
+        @Test
+        fun `consumer with a lower minimum Java version is rejected`() {
+            gradleRunner.root.project("kmp-library")
+                .appendBuildScript("kotlinMultiplatformLibrary.minJavaVersion = 25")
+            gradleRunner.root.project("kmp-application").appendBuildScript(
+                """
+                kotlin {
+                    sourceSets {
+                        commonMain.dependencies {
+                            implementation(project(":kmp-library"))
+                        }
+                    }
+                }
+                """.trimIndent(),
+            )
+
+            val buildResult = gradleRunner.build(":kmp-application:compileKotlinJvm", expectFailure = true)
+
+            assertThat(buildResult.output)
+                .contains("declares a component, compatible with Java 25 and the consumer needed a component, compatible with Java 21")
+        }
+
+        @Test
+        fun `Java consumer with a lower Java version is rejected`() {
+            gradleRunner.root.project("kmp-library")
+                .appendBuildScript("kotlinMultiplatformLibrary.minJavaVersion = 25")
+            gradleRunner.root.settingsScript.appendText("\ninclude(\":java-library\")\n")
+            val project = gradleRunner.root.project("java-library")
+                .createJavaClass()
+            project.buildScript.writeText(
+                """
+                plugins {
+                    `java-library`
+                }
+
+                dependencies {
+                    implementation(project(":kmp-library"))
+                }
+
+                tasks.compileJava {
+                    options.release = 21
+                }
+                """.trimIndent(),
+            )
+
+            val buildResult = gradleRunner.build(":java-library:compileJava", expectFailure = true)
+
+            assertThat(buildResult.output).contains("No matching variant of project ':kmp-library' was found")
+        }
+
+        @Test
+        fun `tests can use a library with a higher minimum Java version`() {
+            gradleRunner.root.project("kmp-library")
+                .appendBuildScript("kotlinMultiplatformLibrary.minJavaVersion = 25")
+            gradleRunner.root.project("kmp-application").appendBuildScript(
+                """
+                kotlin {
+                    sourceSets {
+                        jvmTest.dependencies {
+                            implementation(project(":kmp-library"))
+                        }
+                    }
+                }
+                """.trimIndent(),
+            )
+
+            val buildResult = gradleRunner.build(":kmp-application:jvmTest")
+
+            assertThat(buildResult.task(":kmp-application:jvmTest")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+        }
+
+        @Test
+        fun `library with a lower minimum Java version is accepted`() {
+            gradleRunner.root.project("kmp-application").appendBuildScript(
+                """
+                kotlinMultiplatformApplication.minJavaVersion = 25
+
+                kotlin {
+                    sourceSets {
+                        commonMain.dependencies {
+                            implementation(project(":kmp-library"))
+                        }
+                    }
+                }
+                """.trimIndent(),
+            )
+
+            val buildResult = gradleRunner.build(":kmp-application:compileKotlinJvm")
+
+            assertThat(buildResult.task(":kmp-application:compileKotlinJvm")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
         }
     }
 
@@ -366,6 +492,13 @@ class KotlinMultiplatformLibraryConventionPluginFunctionalTest {
             assertThat(artifactDir / "kmp-library-dev.kar.xz").exists()
             assertThat(repoDir / "io/technoirlab/kmp-library-jvm/dev/kmp-library-jvm-dev.jar").exists()
             assertThat(repoDir / "io/technoirlab/kmp-library-linuxx64").doesNotExist()
+
+            assertThat(artifactDir / "kmp-library-dev.module")
+                .content()
+                .contains("\"org.gradle.jvm.version\": 21")
+            assertThat(repoDir / "io/technoirlab/kmp-library-jvm/dev/kmp-library-jvm-dev.module")
+                .content()
+                .contains("\"org.gradle.jvm.version\": 21")
 
             val sourcesJar = artifactDir / "kmp-library-dev-sources.jar"
             assertThat(sourcesJar).exists()

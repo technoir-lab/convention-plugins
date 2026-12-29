@@ -1,6 +1,8 @@
 package io.technoirlab.conventions.common.fixtures
 
 import java.io.DataInputStream
+import java.nio.file.FileSystem
+import java.nio.file.FileSystems
 import java.nio.file.Path
 import kotlin.io.path.inputStream
 
@@ -15,3 +17,17 @@ fun Path.classFileJavaVersion(): Int = DataInputStream(inputStream().buffered())
     input.readUnsignedShort()
     input.readUnsignedShort() - JAVA_1_MAJOR_VERSION_OFFSET
 }
+
+/**
+ * Returns the Java release that a class in this JAR targets.
+ */
+fun Path.jarClassJavaVersion(className: String): Int = FileSystems.newFileSystem(this).use { it.classJavaVersion(className) }
+
+/**
+ * Returns the Java release that a class in this AAR targets.
+ */
+fun Path.aarClassJavaVersion(className: String): Int = FileSystems.newFileSystem(this).use { aar ->
+    aar.getPath("classes.jar").jarClassJavaVersion(className)
+}
+
+private fun FileSystem.classJavaVersion(className: String): Int = getPath("${className.replace('.', '/')}.class").classFileJavaVersion()

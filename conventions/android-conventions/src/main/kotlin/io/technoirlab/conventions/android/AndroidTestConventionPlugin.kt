@@ -5,6 +5,7 @@ import io.technoirlab.conventions.android.configuration.configureAndroidTest
 import io.technoirlab.conventions.android.configuration.configureBuildConfig
 import io.technoirlab.conventions.android.configuration.configureKotlinParcelize
 import io.technoirlab.conventions.android.internal.AndroidTestExtensionImpl
+import io.technoirlab.conventions.common.configuration.configureKotlin
 import io.technoirlab.conventions.common.configuration.configureKotlinSerialization
 import io.technoirlab.conventions.common.configuration.configureRedacted
 import org.gradle.api.Plugin
@@ -29,6 +30,8 @@ class AndroidTestConventionPlugin : Plugin<Project> {
 
         pluginManager.apply("com.android.test")
         pluginManager.apply(AndroidCommonConventionPlugin::class)
+
+        configureKotlin(config.minJavaVersion)
 
         configureAndroidTest(config) { androidExtension ->
             configureBuildConfig(androidExtension, config.buildFeatures.buildConfig)
