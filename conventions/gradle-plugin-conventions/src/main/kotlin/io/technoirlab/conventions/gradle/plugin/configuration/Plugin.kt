@@ -7,6 +7,7 @@ import io.technoirlab.conventions.gradle.plugin.apiOf
 import io.technoirlab.gradle.Environment
 import io.technoirlab.gradle.dependencies.api
 import io.technoirlab.gradle.dependencies.compileOnly
+import io.technoirlab.gradle.dependencies.testFixturesCompileOnly
 import io.technoirlab.gradle.dependencies.testImplementation
 import io.technoirlab.gradle.setDisallowChanges
 import kotlinx.kover.gradle.plugin.dsl.KoverProjectExtension
@@ -101,6 +102,7 @@ internal fun Project.configurePlugin(config: GradlePluginExtension, environment:
 
     dependencies {
         compileOnly(gradleKotlinDsl())
+        testFixturesCompileOnly(gradleKotlinDsl())
         testImplementation(gradleKotlinDsl())
     }
 }
