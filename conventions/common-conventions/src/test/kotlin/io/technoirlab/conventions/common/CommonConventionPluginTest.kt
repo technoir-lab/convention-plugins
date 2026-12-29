@@ -1,5 +1,6 @@
 package io.technoirlab.conventions.common
 
+import io.technoirlab.conventions.common.configuration.KOTLIN_TOOL_REPOSITORIES_EXTRA
 import io.technoirlab.gradle.test.kit.createRootProject
 import io.technoirlab.gradle.test.kit.evaluate
 import io.technoirlab.gradle.test.kit.subProject
@@ -25,6 +26,9 @@ import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin
 import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.NullSource
+import org.junit.jupiter.params.provider.ValueSource
 
 class CommonConventionPluginTest {
     private lateinit var project: Project
@@ -64,7 +68,8 @@ class CommonConventionPluginTest {
 
     @Test
     @OptIn(ExperimentalWasmDsl::class)
-    fun `unsets downloadBaseUrl for JS and Wasm tool plugins`() {
+    fun `unsets downloadBaseUrl for JS and Wasm tool plugins when settings supplies tool repositories`() {
+        project.extra[KOTLIN_TOOL_REPOSITORIES_EXTRA] = project.provider { true }
         project.apply(plugin = "io.technoirlab.conventions.common")
 
         project.apply<NodeJsPlugin>()
@@ -87,6 +92,21 @@ class CommonConventionPluginTest {
         assertThat(specs).allSatisfy { spec ->
             assertThat(spec.downloadBaseUrl.isPresent).isFalse()
         }
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(booleans = [false])
+    fun `keeps downloadBaseUrl when settings does not supply tool repositories`(hasSettingsToolRepositories: Boolean?) {
+        if (hasSettingsToolRepositories != null) {
+            project.extra[KOTLIN_TOOL_REPOSITORIES_EXTRA] = project.provider { hasSettingsToolRepositories }
+        }
+        project.apply(plugin = "io.technoirlab.conventions.common")
+
+        project.apply<NodeJsPlugin>()
+
+        val isPresent = project.the<NodeJsEnvSpec>().downloadBaseUrl.isPresent
+        assertThat(isPresent).isTrue()
     }
 
     // Gradle exposes gradle.properties entries to each project as extra properties.

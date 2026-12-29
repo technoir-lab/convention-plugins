@@ -56,7 +56,7 @@ The convention declares these repositories for all projects of the build:
 
 Declare additional repositories in the `dependencyResolutionManagement` block of `settings.gradle.kts`. Gradle rejects repositories declared in projects (`RepositoriesMode.FAIL_ON_PROJECT_REPOS`).
 
-Project conventions (including `io.technoirlab.conventions.root` and the Kotlin Multiplatform conventions) unset `downloadBaseUrl` on the corresponding Kotlin tool specs so the Kotlin Gradle plugin resolves tools from the settings repositories without adding per-project repositories. Multi-module builds with JS or Wasm targets need `io.technoirlab.conventions.root` on the root project (where the Kotlin Gradle plugin applies root tooling such as Yarn) and a Technoir Lab convention on each JS or Wasm subproject.
+Project conventions (including `io.technoirlab.conventions.root` and the Kotlin Multiplatform conventions) unset `downloadBaseUrl` on the corresponding Kotlin tool specs when the settings convention is applied and `repositoriesMode` is not `PREFER_PROJECT`, so the Kotlin Gradle plugin resolves tools from the settings repositories without adding per-project repositories. Multi-module builds with JS or Wasm targets need `io.technoirlab.conventions.root` on the root project (where the Kotlin Gradle plugin applies root tooling such as Yarn) and a Technoir Lab convention on each JS or Wasm subproject.
 
 To override a tool repository with a mirror, declare an `exclusiveContent` repository for that tool's module in `dependencyResolutionManagement.repositories` in `settings.gradle.kts`.
 

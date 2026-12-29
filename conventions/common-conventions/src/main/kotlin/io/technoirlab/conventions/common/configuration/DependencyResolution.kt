@@ -4,7 +4,9 @@ import com.android.Version
 import io.technoirlab.conventions.common.BuildConfig
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.provider.Provider
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.extra
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.targets.js.EnvSpec
@@ -44,9 +46,11 @@ internal fun Project.configureDependencyResolution() {
 }
 
 // The Kotlin Gradle plugin adds Ivy repositories to projects when downloadBaseUrl is set, which FAIL_ON_PROJECT_REPOS rejects.
-// Unset the default URLs so the setup tasks resolve from the repositories declared in the settings convention.
-// Remove once https://youtrack.jetbrains.com/issue/KT-91886 is fixed.
+// Unset the default URLs when the settings convention provides the tool repositories so setup tasks resolve from settings without adding
+// per-project repositories. Remove once https://youtrack.jetbrains.com/issue/KT-91886 is fixed.
 private fun Project.configureKotlinToolRepositories() {
+    if (!hasSettingsKotlinToolRepositories()) return
+
     disableKotlinToolRepository<NodeJsPlugin, NodeJsEnvSpec>()
     disableKotlinToolRepository<WasmNodeJsPlugin, WasmNodeJsEnvSpec>()
     disableKotlinToolRepository<YarnPlugin, YarnRootEnvSpec>()
@@ -58,6 +62,13 @@ private fun Project.configureKotlinToolRepositories() {
     disableKotlinToolRepository<WasmtimePlugin, WasmtimeEnvSpec>()
 }
 
+private fun Project.hasSettingsKotlinToolRepositories(): Boolean {
+    if (!extra.has(KOTLIN_TOOL_REPOSITORIES_EXTRA)) return false
+    @Suppress("UNCHECKED_CAST")
+    val provider = extra[KOTLIN_TOOL_REPOSITORIES_EXTRA] as? Provider<Boolean>
+    return provider?.getOrElse(false) ?: false
+}
+
 private inline fun <reified P : Plugin<*>, reified S : EnvSpec<*>> Project.disableKotlinToolRepository() {
     plugins.withType<P>().configureEach {
         extensions.configure<S> {
@@ -66,3 +77,5 @@ private inline fun <reified P : Plugin<*>, reified S : EnvSpec<*>> Project.disab
         }
     }
 }
+
+internal const val KOTLIN_TOOL_REPOSITORIES_EXTRA = "io.technoirlab.conventions.settings.kotlinToolRepositories"

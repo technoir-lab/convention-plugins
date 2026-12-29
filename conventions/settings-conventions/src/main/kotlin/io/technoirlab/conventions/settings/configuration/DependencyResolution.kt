@@ -6,6 +6,7 @@ import org.gradle.api.artifacts.repositories.ArtifactRepository
 import org.gradle.api.initialization.Settings
 import org.gradle.api.initialization.resolve.RepositoriesMode
 import org.gradle.api.initialization.resolve.RulesMode
+import org.gradle.kotlin.dsl.extra
 
 @Suppress("UnstableApiUsage")
 internal fun Settings.configureDependencyResolution(environment: Environment) {
@@ -22,6 +23,12 @@ internal fun Settings.configureDependencyResolution(environment: Environment) {
             gradlePluginPortal { excludeKotlinTools() }
             kotlinTools()
         }
+    }
+
+    val hasKotlinToolRepositories = dependencyResolutionManagement.repositoriesMode
+        .map { it != RepositoriesMode.PREFER_PROJECT }
+    gradle.lifecycle.beforeProject {
+        extra[KOTLIN_TOOL_REPOSITORIES_EXTRA] = hasKotlinToolRepositories
     }
 }
 
@@ -62,6 +69,8 @@ private data class KotlinToolRepository(
     val module: String,
     val artifactPattern: String,
 )
+
+private const val KOTLIN_TOOL_REPOSITORIES_EXTRA = "io.technoirlab.conventions.settings.kotlinToolRepositories"
 
 private val KOTLIN_TOOL_REPOSITORIES = listOf(
     KotlinToolRepository(
