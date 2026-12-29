@@ -46,6 +46,20 @@ globalSettings {
 }
 ```
 
+## Dependency repositories
+
+The convention declares these repositories for all projects of the build:
+
+- Maven Central, Google, and the Gradle Plugin Portal.
+- Maven Local, except in GitHub Actions.
+- Repositories of the tools that the Kotlin Gradle plugin downloads for JS and Wasm targets: Node.js, Yarn, Binaryen, D8, and Wasmtime. Each one serves only its own tool, and the default repositories above don't look for those tools.
+
+Declare additional repositories in the `dependencyResolutionManagement` block of `settings.gradle.kts`. Gradle rejects repositories declared in projects (`RepositoriesMode.FAIL_ON_PROJECT_REPOS`).
+
+Project conventions (including `io.technoirlab.conventions.root` and the Kotlin Multiplatform conventions) unset `downloadBaseUrl` on the corresponding Kotlin tool specs when the settings convention is applied and `repositoriesMode` is not `PREFER_PROJECT`, so the Kotlin Gradle plugin resolves tools from the settings repositories without adding per-project repositories. Multi-module builds with JS or Wasm targets need `io.technoirlab.conventions.root` on the root project (where the Kotlin Gradle plugin applies root tooling such as Yarn) and a Technoir Lab convention on each JS or Wasm subproject.
+
+To override a tool repository with a mirror, declare an `exclusiveContent` repository for that tool's module in `dependencyResolutionManagement.repositories` in `settings.gradle.kts`.
+
 ## Remote build cache
 
 The convention connects builds to a [GCP Gradle build cache](https://github.com/androidx/gcp-gradle-build-cache) configured through environment variables:
