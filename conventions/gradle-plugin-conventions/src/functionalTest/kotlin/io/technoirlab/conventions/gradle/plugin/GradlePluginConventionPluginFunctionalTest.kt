@@ -2,12 +2,16 @@ package io.technoirlab.conventions.gradle.plugin
 
 import io.technoirlab.conventions.common.fixtures.POM_EXPECTED
 import io.technoirlab.conventions.common.fixtures.PROJECT_METADATA
+import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
 import io.technoirlab.conventions.common.fixtures.createClass
+import io.technoirlab.conventions.common.fixtures.createJavaClass
 import io.technoirlab.conventions.common.fixtures.createRedactedClass
 import io.technoirlab.conventions.common.fixtures.createRedactedTest
 import io.technoirlab.conventions.common.fixtures.createSerializableClass
 import io.technoirlab.conventions.common.fixtures.createTest
+import io.technoirlab.conventions.common.fixtures.javaClassFile
+import io.technoirlab.conventions.common.fixtures.kotlinClassFile
 import io.technoirlab.gradle.test.kit.Generator
 import io.technoirlab.gradle.test.kit.GradleRunnerExtension
 import io.technoirlab.gradle.test.kit.appendBuildScript
@@ -206,6 +210,58 @@ class GradlePluginConventionPluginFunctionalTest {
     @Test
     fun `dependent plugin can consume feature variants`() {
         gradleRunner.build(":dependent-plugin:build")
+    }
+
+    @Nested
+    inner class JavaCompatibility {
+        @Test
+        fun `compiling for Java 21 by default`() {
+            val project = gradleRunner.root.project("example-plugin")
+                .createJavaClass(className = "com.example.plugin.JavaTestFixture", variant = "testFixtures")
+
+            gradleRunner.build(":example-plugin:classes", ":example-plugin:apiClasses", ":example-plugin:testFixturesClasses")
+
+            assertThat(project.kotlinClassFile("com.example.plugin.ExamplePlugin").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.kotlinClassFile("com.example.plugin.api.ExampleExtension", variant = "api").classFileJavaVersion())
+                .isEqualTo(21)
+            assertThat(project.kotlinClassFile("com.example.plugin.ExamplePluginFixture", variant = "testFixtures").classFileJavaVersion())
+                .isEqualTo(21)
+            assertThat(project.javaClassFile("com.example.plugin.JavaTestFixture", variant = "testFixtures").classFileJavaVersion())
+                .isEqualTo(21)
+        }
+
+        @Test
+        fun `compiling for a custom minimum Java version`() {
+            val project = gradleRunner.root.project("example-plugin")
+                .appendBuildScript("gradlePluginConfig.minJavaVersion = 25")
+                .createJavaClass(className = "com.example.plugin.JavaTestFixture", variant = "testFixtures")
+
+            gradleRunner.build(":example-plugin:classes", ":example-plugin:apiClasses", ":example-plugin:testFixturesClasses")
+
+            assertThat(project.kotlinClassFile("com.example.plugin.ExamplePlugin").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.kotlinClassFile("com.example.plugin.api.ExampleExtension", variant = "api").classFileJavaVersion())
+                .isEqualTo(25)
+            assertThat(project.kotlinClassFile("com.example.plugin.ExamplePluginFixture", variant = "testFixtures").classFileJavaVersion())
+                .isEqualTo(25)
+            assertThat(project.javaClassFile("com.example.plugin.JavaTestFixture", variant = "testFixtures").classFileJavaVersion())
+                .isEqualTo(25)
+        }
+
+        @Test
+        fun `JDK API in test fixtures is limited to the minimum Java version`() {
+            val project = gradleRunner.root.project("example-plugin")
+            project.kotlinFile("com.example.plugin.ExamplePluginFixture", variant = "testFixtures")
+                .appendText("\nval windows = java.util.stream.Gatherers.windowFixed<String>(2)\n")
+
+            val buildResult = gradleRunner.build(":example-plugin:compileTestFixturesKotlin", expectFailure = true)
+
+            assertThat(buildResult.task(":example-plugin:compileTestFixturesKotlin")?.outcome).isEqualTo(TaskOutcome.FAILED)
+            assertThat(buildResult.output).containsIgnoringCase("unresolved reference 'Gatherers'")
+
+            project.appendBuildScript("gradlePluginConfig.minJavaVersion = 25")
+
+            gradleRunner.build(":example-plugin:compileTestFixturesKotlin")
+        }
     }
 
     @Nested

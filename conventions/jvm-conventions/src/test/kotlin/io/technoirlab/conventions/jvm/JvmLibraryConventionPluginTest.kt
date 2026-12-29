@@ -1,5 +1,7 @@
 package io.technoirlab.conventions.jvm
 
+import io.technoirlab.conventions.common.fixtures.targetJvmVersion
+import io.technoirlab.conventions.common.fixtures.toolchainVersion
 import io.technoirlab.conventions.jvm.api.JvmLibraryExtension
 import io.technoirlab.gradle.test.kit.createRootProject
 import io.technoirlab.gradle.test.kit.evaluate
@@ -7,8 +9,6 @@ import io.technoirlab.gradle.test.kit.subProject
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.gradle.api.Project
-import org.gradle.api.attributes.java.TargetJvmVersion
-import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.publish.PublishingExtension
 import org.gradle.api.publish.maven.MavenPublication
 import org.gradle.api.tasks.compile.JavaCompile
@@ -52,6 +52,10 @@ class JvmLibraryConventionPluginTest {
         assertThat(project.targetJvmVersion("apiElements")).isEqualTo(21)
         assertThat(project.targetJvmVersion("runtimeElements")).isEqualTo(21)
         assertThat(project.targetJvmVersion("compileClasspath")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("testFixturesApiElements")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("testFixturesRuntimeElements")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("testFixturesCompileClasspath")).isEqualTo(21)
+        assertThat(project.targetJvmVersion("testFixturesRuntimeClasspath")).isEqualTo(21)
     }
 
     @Test
@@ -62,8 +66,6 @@ class JvmLibraryConventionPluginTest {
 
         assertThat(project.targetJvmVersion("testCompileClasspath")).isEqualTo(25)
         assertThat(project.targetJvmVersion("testRuntimeClasspath")).isEqualTo(25)
-        assertThat(project.targetJvmVersion("testFixturesCompileClasspath")).isEqualTo(25)
-        assertThat(project.targetJvmVersion("testFixturesApiElements")).isEqualTo(25)
     }
 
     @Test
@@ -77,17 +79,24 @@ class JvmLibraryConventionPluginTest {
 
         assertThat(project.toolchainVersion()).isEqualTo(26)
         assertThat(project.targetJvmVersion("apiElements")).isEqualTo(26)
+        assertThat(project.targetJvmVersion("testFixturesApiElements")).isEqualTo(26)
+        assertThat(project.targetJvmVersion("testFixturesCompileClasspath")).isEqualTo(26)
     }
 
     @Test
     fun `Java release cannot be changed directly`() {
         project.apply(plugin = "io.technoirlab.conventions.jvm-library")
         val release = project.tasks.named<JavaCompile>("compileJava").get().options.release
+        val testFixturesRelease = project.tasks.named<JavaCompile>("compileTestFixturesJava").get().options.release
 
         assertThatThrownBy { release.set(17) }
             .isInstanceOf(IllegalStateException::class.java)
             .hasMessageContaining("cannot be changed any further")
         assertThat(release.get()).isEqualTo(21)
+        assertThatThrownBy { testFixturesRelease.set(17) }
+            .isInstanceOf(IllegalStateException::class.java)
+            .hasMessageContaining("cannot be changed any further")
+        assertThat(testFixturesRelease.get()).isEqualTo(21)
     }
 
     @Test
@@ -102,6 +111,8 @@ class JvmLibraryConventionPluginTest {
 
         assertThat(project.toolchainVersion()).isEqualTo(25)
         assertThat(project.targetJvmVersion("apiElements")).isEqualTo(17)
+        assertThat(project.targetJvmVersion("testFixturesApiElements")).isEqualTo(17)
+        assertThat(project.targetJvmVersion("testFixturesCompileClasspath")).isEqualTo(17)
     }
 
     @Test
@@ -118,9 +129,4 @@ class JvmLibraryConventionPluginTest {
 
         assertThat(publications.map { "${it.groupId}:${it.artifactId}:${it.version}" }).containsExactly("com.example:jvm-library:v1")
     }
-
-    private fun Project.toolchainVersion(): Int = the<JavaPluginExtension>().toolchain.languageVersion.get().asInt()
-
-    private fun Project.targetJvmVersion(configurationName: String): Int? =
-        configurations.getByName(configurationName).attributes.getAttribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE)
 }

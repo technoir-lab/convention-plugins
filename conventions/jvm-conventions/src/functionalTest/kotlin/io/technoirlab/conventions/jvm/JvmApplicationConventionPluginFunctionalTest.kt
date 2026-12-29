@@ -1,10 +1,14 @@
 package io.technoirlab.conventions.jvm
 
+import io.technoirlab.conventions.common.fixtures.classFileJavaVersion
 import io.technoirlab.conventions.common.fixtures.coverageReportClasses
+import io.technoirlab.conventions.common.fixtures.createJavaClass
 import io.technoirlab.conventions.common.fixtures.createRedactedClass
 import io.technoirlab.conventions.common.fixtures.createRedactedTest
 import io.technoirlab.conventions.common.fixtures.createSerializableClass
 import io.technoirlab.conventions.common.fixtures.createTestFixture
+import io.technoirlab.conventions.common.fixtures.javaClassFile
+import io.technoirlab.conventions.common.fixtures.kotlinClassFile
 import io.technoirlab.gradle.test.kit.Generator
 import io.technoirlab.gradle.test.kit.GradleRunnerExtension
 import io.technoirlab.gradle.test.kit.appendBuildScript
@@ -49,6 +53,40 @@ class JvmApplicationConventionPluginFunctionalTest {
         )
 
         gradleRunner.build(":jvm-application:assemble")
+    }
+
+    @Nested
+    inner class JavaCompatibility {
+        @Test
+        fun `compiling for Java 21 by default`() {
+            val project = gradleRunner.root.project("jvm-application")
+                .createJavaClass()
+                .createTestFixture()
+                .createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
+
+            gradleRunner.build(":jvm-application:classes", ":jvm-application:testFixturesClasses")
+
+            assertThat(project.kotlinClassFile("com.example.jvm.application.MainKt").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.javaClassFile("com.example.JavaClass").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.kotlinClassFile("com.example.TestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.javaClassFile("com.example.JavaTestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(21)
+        }
+
+        @Test
+        fun `compiling for a custom minimum Java version`() {
+            val project = gradleRunner.root.project("jvm-application")
+                .appendBuildScript("jvmApplication.minJavaVersion = 25")
+                .createJavaClass()
+                .createTestFixture()
+                .createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
+
+            gradleRunner.build(":jvm-application:classes", ":jvm-application:testFixturesClasses")
+
+            assertThat(project.kotlinClassFile("com.example.jvm.application.MainKt").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.javaClassFile("com.example.JavaClass").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.kotlinClassFile("com.example.TestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.javaClassFile("com.example.JavaTestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(25)
+        }
     }
 
     @Nested

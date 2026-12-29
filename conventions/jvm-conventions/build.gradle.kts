@@ -18,6 +18,7 @@ dependencies {
     functionalTestImplementation(project(":libraries:gradle-test-kit"))
     functionalTestImplementation(libs.assertj.core)
 
+    testImplementation(testFixtures(project(":conventions:common-conventions")))
     testImplementation(project(":libraries:gradle-test-kit"))
     testImplementation(libs.assertj.core)
 

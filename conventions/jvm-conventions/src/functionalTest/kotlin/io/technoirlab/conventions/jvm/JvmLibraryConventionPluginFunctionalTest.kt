@@ -10,12 +10,14 @@ import io.technoirlab.conventions.common.fixtures.createRedactedClass
 import io.technoirlab.conventions.common.fixtures.createRedactedTest
 import io.technoirlab.conventions.common.fixtures.createSerializableClass
 import io.technoirlab.conventions.common.fixtures.createTestFixture
+import io.technoirlab.conventions.common.fixtures.javaClassFile
 import io.technoirlab.conventions.common.fixtures.javaFile
+import io.technoirlab.conventions.common.fixtures.kotlinClassFile
 import io.technoirlab.gradle.test.kit.Generator
-import io.technoirlab.gradle.test.kit.GradleProject
 import io.technoirlab.gradle.test.kit.GradleRunnerExtension
 import io.technoirlab.gradle.test.kit.appendBuildScript
 import io.technoirlab.gradle.test.kit.buildDir
+import io.technoirlab.gradle.test.kit.buildScript
 import io.technoirlab.gradle.test.kit.generatedFile
 import io.technoirlab.gradle.test.kit.jarEntries
 import io.technoirlab.gradle.test.kit.kotlinFile
@@ -25,7 +27,6 @@ import org.gradle.testkit.runner.TaskOutcome
 import org.junit.jupiter.api.Nested
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.RegisterExtension
-import java.nio.file.Path
 import kotlin.io.path.appendText
 import kotlin.io.path.createDirectories
 import kotlin.io.path.div
@@ -71,24 +72,32 @@ class JvmLibraryConventionPluginFunctionalTest {
         @Test
         fun `compiling for Java 21 by default`() {
             val project = gradleRunner.root.project("jvm-library")
-            project.createJavaClass()
+                .createJavaClass()
+                .createTestFixture()
+                .createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
 
-            gradleRunner.build(":jvm-library:classes")
+            gradleRunner.build(":jvm-library:classes", ":jvm-library:testFixturesClasses")
 
-            assertThat(project.kotlinClassFile.classFileJavaVersion()).isEqualTo(21)
-            assertThat(project.javaClassFile.classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.kotlinClassFile("com.example.jvm.library.JvmLibrary").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.javaClassFile("com.example.JavaClass").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.kotlinClassFile("com.example.TestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(21)
+            assertThat(project.javaClassFile("com.example.JavaTestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(21)
         }
 
         @Test
         fun `compiling for a custom minimum Java version`() {
             val project = gradleRunner.root.project("jvm-library")
                 .appendBuildScript("jvmLibrary.minJavaVersion = 25")
-            project.createJavaClass()
+                .createJavaClass()
+                .createTestFixture()
+                .createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
 
-            gradleRunner.build(":jvm-library:classes")
+            gradleRunner.build(":jvm-library:classes", ":jvm-library:testFixturesClasses")
 
-            assertThat(project.kotlinClassFile.classFileJavaVersion()).isEqualTo(25)
-            assertThat(project.javaClassFile.classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.kotlinClassFile("com.example.jvm.library.JvmLibrary").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.javaClassFile("com.example.JavaClass").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.kotlinClassFile("com.example.TestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.javaClassFile("com.example.JavaTestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(25)
         }
 
         @Test
@@ -109,12 +118,16 @@ class JvmLibraryConventionPluginFunctionalTest {
                     """.trimIndent(),
                 )
             project.createJavaClass()
+            project.createTestFixture()
+            project.createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
             project.createJavaClass(variant = "test")
 
-            gradleRunner.build(":jvm-library:testClasses")
+            gradleRunner.build(":jvm-library:testFixturesClasses", ":jvm-library:testClasses")
 
-            assertThat(project.kotlinClassFile.classFileJavaVersion()).isEqualTo(17)
-            assertThat(project.javaClassFile.classFileJavaVersion()).isEqualTo(17)
+            assertThat(project.kotlinClassFile("com.example.jvm.library.JvmLibrary").classFileJavaVersion()).isEqualTo(17)
+            assertThat(project.javaClassFile("com.example.JavaClass").classFileJavaVersion()).isEqualTo(17)
+            assertThat(project.kotlinClassFile("com.example.TestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(17)
+            assertThat(project.javaClassFile("com.example.JavaTestFixture", variant = "testFixtures").classFileJavaVersion()).isEqualTo(17)
         }
 
         @Test
@@ -134,23 +147,36 @@ class JvmLibraryConventionPluginFunctionalTest {
 
             gradleRunner.build(":jvm-library:classes")
 
-            assertThat(project.javaClassFile.classFileJavaVersion()).isEqualTo(25)
+            assertThat(project.javaClassFile("com.example.JavaClass").classFileJavaVersion()).isEqualTo(25)
         }
 
         @Test
         fun `JDK API is limited to the minimum Java version`() {
             val project = gradleRunner.root.project("jvm-library")
+                .createTestFixture()
             project.kotlinFile("com.example.jvm.library.JvmLibrary")
                 .appendText("\nval windows = java.util.stream.Gatherers.windowFixed<String>(2)\n")
+            project.kotlinFile("com.example.TestFixture", variant = "testFixtures")
+                .appendText("\nval fixtureWindows = java.util.stream.Gatherers.windowFixed<String>(2)\n")
 
-            val buildResult = gradleRunner.build(":jvm-library:compileKotlin", expectFailure = true)
+            val mainBuildResult = gradleRunner.build(":jvm-library:compileKotlin", expectFailure = true)
 
-            assertThat(buildResult.task(":jvm-library:compileKotlin")?.outcome).isEqualTo(TaskOutcome.FAILED)
-            assertThat(buildResult.output).containsIgnoringCase("unresolved reference 'Gatherers'")
+            assertThat(mainBuildResult.task(":jvm-library:compileKotlin")?.outcome).isEqualTo(TaskOutcome.FAILED)
+            assertThat(mainBuildResult.output).containsIgnoringCase("unresolved reference 'Gatherers'")
 
+            project.kotlinFile("com.example.jvm.library.JvmLibrary")
+                .replaceText("\nval windows = java.util.stream.Gatherers.windowFixed<String>(2)\n", "")
+
+            val fixturesBuildResult = gradleRunner.build(":jvm-library:compileTestFixturesKotlin", expectFailure = true)
+
+            assertThat(fixturesBuildResult.task(":jvm-library:compileTestFixturesKotlin")?.outcome).isEqualTo(TaskOutcome.FAILED)
+            assertThat(fixturesBuildResult.output).containsIgnoringCase("unresolved reference 'Gatherers'")
+
+            project.kotlinFile("com.example.jvm.library.JvmLibrary")
+                .appendText("\nval windows = java.util.stream.Gatherers.windowFixed<String>(2)\n")
             project.appendBuildScript("jvmLibrary.minJavaVersion = 25")
 
-            gradleRunner.build(":jvm-library:compileKotlin")
+            gradleRunner.build(":jvm-library:compileKotlin", ":jvm-library:compileTestFixturesKotlin")
         }
 
         @Test
@@ -173,30 +199,55 @@ class JvmLibraryConventionPluginFunctionalTest {
         }
 
         @Test
-        fun `tests can use a library with a higher minimum Java version`() {
+        fun `test fixtures consumer with a lower minimum Java version is rejected`() {
             gradleRunner.root.project("jvm-library")
                 .appendBuildScript("jvmLibrary.minJavaVersion = 25")
-            gradleRunner.root.project("jvm-application")
+                .createTestFixture()
+            val application = gradleRunner.root.project("jvm-application")
                 .appendBuildScript(
                     """
                     dependencies {
                         testFixturesImplementation(project(":jvm-library"))
-                        testImplementation(project(":jvm-library"))
                     }
                     """.trimIndent(),
                 )
                 .createTestFixture()
 
+            val libraryBuildResult = gradleRunner.build(":jvm-application:compileTestFixturesKotlin", expectFailure = true)
+
+            assertThat(libraryBuildResult.output)
+                .contains("declares a component, compatible with Java 25 and the consumer needed a component, compatible with Java 21")
+
+            application.buildScript.replaceText(
+                """testFixturesImplementation(project(":jvm-library"))""",
+                """testFixturesImplementation(testFixtures(project(":jvm-library")))""",
+            )
+
+            val fixturesBuildResult = gradleRunner.build(":jvm-application:compileTestFixturesKotlin", expectFailure = true)
+
+            assertThat(fixturesBuildResult.output)
+                .contains("declares a component, compatible with Java 25 and the consumer needed a component, compatible with Java 21")
+        }
+
+        @Test
+        fun `tests can use a library with a higher minimum Java version`() {
+            gradleRunner.root.project("jvm-library")
+                .appendBuildScript("jvmLibrary.minJavaVersion = 25")
+                .createTestFixture()
+            gradleRunner.root.project("jvm-application")
+                .appendBuildScript(
+                    """
+                    dependencies {
+                        testImplementation(project(":jvm-library"))
+                        testImplementation(testFixtures(project(":jvm-library")))
+                    }
+                    """.trimIndent(),
+                )
+
             val buildResult = gradleRunner.build(":jvm-application:test")
 
             assertThat(buildResult.task(":jvm-application:test")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
         }
-
-        private val GradleProject.kotlinClassFile: Path
-            get() = buildDir / "classes/kotlin/main/com/example/jvm/library/JvmLibrary.class"
-
-        private val GradleProject.javaClassFile: Path
-            get() = buildDir / "classes/java/main/com/example/JavaClass.class"
     }
 
     @Nested
