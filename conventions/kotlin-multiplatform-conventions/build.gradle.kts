@@ -35,6 +35,7 @@ dependencies {
     runtimeOnly(libs.android.gradle.plugin)
     runtimeOnly(libs.metro.gradle.plugin)
 
+    testImplementation(testFixtures(project(":conventions:common-conventions")))
     testImplementation(project(":libraries:gradle-test-kit"))
     testImplementation(libs.android.gradle.api)
     testImplementation(libs.assertj.core)

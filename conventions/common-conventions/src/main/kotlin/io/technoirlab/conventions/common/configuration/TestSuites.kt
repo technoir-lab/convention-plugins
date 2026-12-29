@@ -36,10 +36,8 @@ fun JvmTestSuite.configureTestSuite(testTaskConfiguration: Action<Test>) {
 }
 
 /**
- * Whether the source set contains only test code: it belongs to a test suite or contains test fixtures.
+ * Whether the source set belongs to a test suite.
  */
-internal fun Project.isTestSourceSet(name: String): Boolean =
-    name == TEST_FIXTURES_SOURCE_SET || name in the<TestingExtension>().suites.names
+internal fun Project.isTestSuite(name: String): Boolean = name in the<TestingExtension>().suites.names
 
 private const val DEFAULT_TEST_SUITE = "test"
-private const val TEST_FIXTURES_SOURCE_SET = "testFixtures"

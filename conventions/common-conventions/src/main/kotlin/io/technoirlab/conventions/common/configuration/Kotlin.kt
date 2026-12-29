@@ -38,7 +38,7 @@ fun Project.configureKotlin(
         is KotlinJvmProjectExtension -> {
             kotlinExtension.compilerOptions.configure(kotlinConfig, minJavaVersion)
             kotlinExtension.target.compilations.configureEach {
-                configureJavaCompatibility(compileJavaTaskProvider) { !isTestSourceSet(name) }
+                configureJavaCompatibility(compileJavaTaskProvider) { !isTestSuite(name) }
             }
         }
     }

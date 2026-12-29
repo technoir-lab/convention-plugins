@@ -5,6 +5,7 @@ package io.technoirlab.conventions.kotlin.multiplatform
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import io.technoirlab.conventions.android.api.AndroidCommonExtension.Companion.DEFAULT_COMPILE_SDK
 import io.technoirlab.conventions.android.api.AndroidCommonExtension.Companion.DEFAULT_MIN_SDK
+import io.technoirlab.conventions.common.fixtures.targetJvmVersion
 import io.technoirlab.conventions.kotlin.multiplatform.api.KotlinMultiplatformLibraryExtension
 import io.technoirlab.gradle.test.kit.createRootProject
 import io.technoirlab.gradle.test.kit.evaluate
@@ -226,9 +227,6 @@ class KotlinMultiplatformLibraryConventionPluginTest {
 
     private fun Project.publicationFormat(): KotlinPublicationFormat =
         the<KotlinMultiplatformExtension>().publishing.publicationFormat.get()
-
-    private fun Project.targetJvmVersion(configurationName: String): Int? =
-        configurations.getByName(configurationName).attributes.getAttribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE)
 
     private fun Project.androidTarget(): KotlinMultiplatformAndroidLibraryTarget =
         the<KotlinMultiplatformExtension>().targets.withType<KotlinMultiplatformAndroidLibraryTarget>().single()

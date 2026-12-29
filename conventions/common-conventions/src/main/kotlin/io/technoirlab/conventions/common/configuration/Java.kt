@@ -26,22 +26,23 @@ internal fun Project.configureJava(minJavaVersion: Provider<Int>) {
 /**
  * Compiles Kotlin and Java code of this compilation for the same Java version, and makes only the JDK API of that version available.
  *
- * Shipped code targets the project's minimum Java version. Other code, such as tests, targets the version of the toolchain, which also
- * runs it, so that it can use libraries that need a newer Java version. A `jvmTarget` set for the compilation or its task takes precedence.
+ * Production code and test fixtures target the project's minimum Java version. Other code, such as tests, targets the version of the
+ * toolchain, which also runs it, so that it can use libraries that need a newer Java version. A `jvmTarget` set for the compilation or
+ * its task takes precedence.
  *
- * @param isShipped whether the code is shipped. Called when the Kotlin compile task is configured, because a test suite creates its
- * source set before it's registered.
+ * @param targetsMinJavaVersion whether the compilation targets the project's minimum Java version rather than the toolchain. Called when
+ * the Kotlin compile task is configured, because a test suite creates its source set before it's registered.
  * @return the targeted Java version
  */
 fun KotlinCompilation<*>.configureJavaCompatibility(
     compileJavaTaskProvider: TaskProvider<out JavaCompile>?,
-    isShipped: () -> Boolean,
+    targetsMinJavaVersion: () -> Boolean,
 ): Provider<Int> {
     val toolchainVersion = project.the<JavaPluginExtension>().toolchain.languageVersion.map { it.asInt() }
 
     compileTaskProvider.configure {
         val options = (this as KotlinJvmCompile).compilerOptions
-        if (!isShipped()) {
+        if (!targetsMinJavaVersion()) {
             options.jvmTarget.convention(toolchainVersion.map { it.toJvmTarget() })
         }
         // Otherwise, code could use newer JDK API from the toolchain and fail at runtime.

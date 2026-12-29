@@ -78,32 +78,72 @@ class AndroidLibraryConventionPluginFunctionalTest {
         @Test
         fun `compiling for Java 21 by default`() {
             val project = gradleRunner.root.project("android-library")
+                .appendBuildScript(
+                    """
+                    androidLibrary {
+                        buildFeatures {
+                            testFixtures = true
+                        }
+                    }
+                    """.trimIndent(),
+                )
                 .createJavaClass()
+                .createTestFixture()
+                .createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
 
-            gradleRunner.build(":android-library:assemble")
+            gradleRunner.build(
+                ":android-library:assembleDebug",
+                ":android-library:assembleRelease",
+                ":android-library:assembleDebugTestFixtures",
+                ":android-library:assembleReleaseTestFixtures",
+            )
 
             for (variant in listOf("debug", "release")) {
                 assertThat(project.classJavaVersion("com.example.android.library.AndroidLibrary", variant)).isEqualTo(21)
                 assertThat(project.classJavaVersion("com.example.JavaClass", variant)).isEqualTo(21)
+                assertThat(project.testFixturesClassJavaVersion("com.example.TestFixture", variant)).isEqualTo(21)
+                assertThat(project.testFixturesClassJavaVersion("com.example.JavaTestFixture", variant)).isEqualTo(21)
             }
         }
 
         @Test
         fun `compiling for a custom minimum Java version`() {
             val project = gradleRunner.root.project("android-library")
-                .appendBuildScript("androidLibrary.minJavaVersion = 25")
+                .appendBuildScript(
+                    """
+                    androidLibrary {
+                        minJavaVersion = 25
+                        
+                        buildFeatures {
+                            testFixtures = true
+                        }
+                    }
+                    """.trimIndent(),
+                )
                 .createJavaClass()
+                .createTestFixture()
+                .createJavaClass(className = "com.example.JavaTestFixture", variant = "testFixtures")
 
-            gradleRunner.build(":android-library:assemble")
+            gradleRunner.build(
+                ":android-library:assembleDebug",
+                ":android-library:assembleRelease",
+                ":android-library:assembleDebugTestFixtures",
+                ":android-library:assembleReleaseTestFixtures",
+            )
 
             for (variant in listOf("debug", "release")) {
                 assertThat(project.classJavaVersion("com.example.android.library.AndroidLibrary", variant)).isEqualTo(25)
                 assertThat(project.classJavaVersion("com.example.JavaClass", variant)).isEqualTo(25)
+                assertThat(project.testFixturesClassJavaVersion("com.example.TestFixture", variant)).isEqualTo(25)
+                assertThat(project.testFixturesClassJavaVersion("com.example.JavaTestFixture", variant)).isEqualTo(25)
             }
         }
 
         private fun GradleProject.classJavaVersion(className: String, variant: String): Int =
             (buildDir / "outputs/aar/android-library-$variant.aar").aarClassJavaVersion(className)
+
+        private fun GradleProject.testFixturesClassJavaVersion(className: String, variant: String): Int =
+            (buildDir / "outputs/aar/android-library-$variant-testFixtures.aar").aarClassJavaVersion(className)
     }
 
     @Nested

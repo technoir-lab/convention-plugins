@@ -19,6 +19,7 @@ dependencies {
 
     compileOnly(libs.dependency.analysis.gradle.plugin)
 
+    testImplementation(testFixtures(project(":conventions:common-conventions")))
     testImplementation(project(":libraries:gradle-test-kit"))
     testImplementation(libs.assertj.core)
 

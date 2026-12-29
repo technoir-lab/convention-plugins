@@ -17,7 +17,8 @@ Configures the following compiler options:
 
 Java and Kotlin JVM compilations use a JDK 25 toolchain and compile to Java 21 bytecode. This includes Android projects
 and Kotlin Multiplatform Android targets. Set `minJavaVersion` in the convention extension to target another Java version.
-Except on Android, code can only use the JDK API of that version, and tests compile for the toolchain's version instead.
+Except on Android, code (including test fixtures) can only use the JDK API of that version, and tests compile for the
+toolchain's version instead.
 
 ## Code coverage
 
