@@ -7,6 +7,22 @@ import org.assertj.core.api.Assertions.assertThat
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.apply
 import org.gradle.kotlin.dsl.extra
+import org.gradle.kotlin.dsl.the
+import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.js.nodejs.NodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
+import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.d8.D8EnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.d8.D8Plugin
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.nodejs.WasmNodeJsPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.wasmtime.WasmtimeEnvSpec
+import org.jetbrains.kotlin.gradle.targets.wasm.wasmtime.WasmtimePlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnPlugin
+import org.jetbrains.kotlin.gradle.targets.wasm.yarn.WasmYarnRootEnvSpec
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
@@ -44,6 +60,33 @@ class CommonConventionPluginTest {
                 ":library2" to "com.example2:2.0.0",
             ),
         )
+    }
+
+    @Test
+    @OptIn(ExperimentalWasmDsl::class)
+    fun `unsets downloadBaseUrl for JS and Wasm tool plugins`() {
+        project.apply(plugin = "io.technoirlab.conventions.common")
+
+        project.apply<NodeJsPlugin>()
+        project.apply<WasmNodeJsPlugin>()
+        project.apply<YarnPlugin>()
+        project.apply<WasmYarnPlugin>()
+        project.apply<BinaryenPlugin>()
+        project.apply<D8Plugin>()
+        project.apply<WasmtimePlugin>()
+
+        val specs = listOf(
+            project.the<NodeJsEnvSpec>(),
+            project.the<WasmNodeJsEnvSpec>(),
+            project.the<YarnRootEnvSpec>(),
+            project.the<WasmYarnRootEnvSpec>(),
+            project.the<BinaryenEnvSpec>(),
+            project.the<D8EnvSpec>(),
+            project.the<WasmtimeEnvSpec>(),
+        )
+        assertThat(specs).allSatisfy { spec ->
+            assertThat(spec.downloadBaseUrl.isPresent).isFalse()
+        }
     }
 
     // Gradle exposes gradle.properties entries to each project as extra properties.

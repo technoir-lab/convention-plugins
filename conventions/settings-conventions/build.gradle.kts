@@ -17,6 +17,8 @@ dependencies {
     functionalTestImplementation(libs.assertj.core)
 
     runtimeOnly(libs.foojay.resolver.gradle.plugin)
+
+    functionalTestPublishOnly(project(":libraries:core-utils"))
 }
 
 gradlePlugin {
