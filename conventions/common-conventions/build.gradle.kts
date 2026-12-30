@@ -34,8 +34,6 @@ dependencies {
     functionalTestImplementation(project(":libraries:gradle-test-kit"))
     functionalTestImplementation(libs.assertj.core)
 
-    testFixturesCompileOnly(gradleKotlinDsl())
-
     runtimeOnly(libs.kotlin.serialization.gradle.plugin)
     runtimeOnly(libs.ksp.gradle.plugin)
     runtimeOnly(libs.redacted.compiler.gradle.plugin)
